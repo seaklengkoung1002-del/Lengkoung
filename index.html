@@ -389,7 +389,7 @@ function dataURLtoBlob(u) {
   const bin = atob(b64); const arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
   return new Blob([arr], { type: mime });
 }
-function loadImg(src) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Could not read that image')); im.src = src; }); }
+function loadImg(src, cors) { return new Promise((res, rej) => { const im = new Image(); if (cors) im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => rej(new Error('Could not read that image')); im.src = src; }); }
 function drawCover(ctx, im, w, h) {
   const r = Math.max(w / im.width, h / im.height); const iw = im.width * r, ih = im.height * r;
   ctx.drawImage(im, (w - iw) / 2, (h - ih) / 2, iw, ih);
@@ -536,6 +536,7 @@ const MODELS = [
   { id: 'nano-banana-pro', api: 'gemini', apiModel: 'gemini-3-pro-image-preview', name: 'Nano Banana Pro', by: 'Google · Gemini 3 Pro Image', native: 4096, refs: 14, note: 'Best pick for hyper-realistic arch-viz: accurate materials, light and text. Makes up to 4K.' },
   { id: 'nano-banana-2', api: 'gemini', apiModel: 'gemini-3.1-flash-image-preview', name: 'Nano Banana 2', by: 'Google · Gemini 3.1 Flash Image', native: 4096, refs: 14, note: 'Faster and cheaper than Pro with close quality. Good for quick drafts.' },
   { id: 'gpt-image-2', api: 'openai', name: 'GPT Image 2', by: 'OpenAI · ChatGPT Images', native: 2048, refs: 10, note: 'Strong at following long prompts and precise edits. Makes up to about 2K.' },
+  { id: 'free-test', api: 'free', name: 'Free test (no key)', by: 'Pollinations · free', native: 768, refs: 0, note: 'Free, no key needed, for testing only. It makes a new image from your prompt TEXT only: it cannot see your SketchUp model or reference images, so the building will not match. Small size (about 768 px) with a small logo, and one image about every 45 seconds.' },
   { id: 'seedream-5', api: 'seedream', name: 'Seedream 5.0', by: 'ByteDance', native: 4096, refs: 10, note: 'Very photoreal and handles many reference images. Makes up to 4K.' },
 ];
 const DEFAULT_MODEL = 'nano-banana-pro';
@@ -681,7 +682,39 @@ const GeminiService = {
     onProgress?.(1); return u;
   },
 };
-const service = md => (md && md.api === 'gemini' && Keys.gemini) ? GeminiService : MockService;
+/* Free test provider: Pollinations keyless image endpoint (text-to-image only, rate limited) */
+let freeLast = 0;
+const FREE_GAP = 46000;
+async function freeOne(text, aspect, seed, onWait) {
+  const [aw, ah] = String(aspect || '1:1').split(':').map(Number); const L = 768;
+  const w = aw >= ah ? L : Math.round(L * aw / ah), hh = aw >= ah ? Math.round(L * ah / aw) : L;
+  const gap = freeLast + FREE_GAP - Date.now(); if (gap > 0) { onWait?.(gap); await wait(gap); }
+  freeLast = Date.now();
+  const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(text.slice(0, 900)) + `?width=${w}&height=${hh}&seed=${seed}&nologo=true`;
+  let r;
+  try { r = await fetch(url); } catch (e) {
+    // no CORS on fetch: try loading it as an image instead
+    try { const im = await loadImg(url, true); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); return c.toDataURL('image/jpeg', 0.92); }
+    catch (e2) { throw new Error('Could not reach the free image service. Check your internet and press Retry.'); }
+  }
+  if (r.status === 402 || r.status === 429) { freeLast = Date.now(); throw new Error('The free image service is busy (it allows about one image per minute). Wait a minute and press Retry.'); }
+  if (!r.ok) throw new Error('The free image service failed (' + r.status + '). Try again later, or use Nano Banana with billing on.');
+  const blob = await r.blob(); if (!/^image\//.test(blob.type)) throw new Error('The free image service did not send an image. Try again in a minute.');
+  return await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); });
+}
+const FreeService = {
+  async generate({ prompt, aspect, count, onProgress }) {
+    const text = 'Hyper-realistic professional architectural visualization photograph, ' + prompt;
+    const out = []; const base = Math.floor(Math.random() * 1e6);
+    for (let i = 0; i < count; i++) {
+      onProgress?.(0.05 + 0.9 * i / count);
+      out.push(await freeOne(text, aspect, base + i, ms => { if (ms > 3000) toast(`Free test model: waiting ${Math.ceil(ms / 1000)} s before the next image`); }));
+    }
+    onProgress?.(1); return out;
+  },
+  async edit() { throw new Error('The free test model cannot edit images. Turn off "Also let the AI model repaint", or pick a Nano Banana model.'); },
+};
+const service = md => (md && md.api === 'free') ? FreeService : (md && md.api === 'gemini' && Keys.gemini) ? GeminiService : MockService;
 /* Detail shots: different camera views of parts of the SAME main image */
 const SHOTS = [
   { title: 'Main entrance', camera: 'eye level, 50mm, slightly low angle', focus: 'the main entrance, door and canopy', region: [0.36, 0.42, 0.32] },
@@ -1219,7 +1252,7 @@ function buildNode(el, n) {
     const cur0 = outputOf(n);
     const pv = h('div', { class: 'preview', style: 'aspect-ratio:' + n.data.aspect.replace(':', '/') }, cur0 ? h('img', { src: imgSrc(cur0), alt: n.data.title, draggable: false, ondblclick: () => { const sib = n.data.plan ? S.doc.nodes.filter(c => c.type === 'detail' && c.data.plan === n.data.plan).sort((a, b) => a.data.seq - b.data.seq) : [n]; const list = sib.map(outputOf); lightbox(list, Math.max(0, list.indexOf(cur0)), null); } }) : h('div', { class: 'ph' }, n.data.focus || 'Connect the main image and press Render'));
     if (n.status === 'running') pv.append(h('div', { class: 'busy' }, h('div', { class: 'spin' }), h('div', null, 'Shooting detail…'), h('div', { class: 'bar' }, h('i', { class: 'prog', style: 'width:' + Math.round(n.progress * 100) + '%' }))));
-    body.append(pv, h('div', { class: 'xinfo', style: 'font-size:11.5px' }, (n.data.camera ? n.data.camera + ' · ' : '') + n.data.aspect + (service(modelOf(n)) === MockService ? ' · crop preview (add a Gemini key for AI shots)' : '')));
+    body.append(pv, h('div', { class: 'xinfo', style: 'font-size:11.5px' }, (n.data.camera ? n.data.camera + ' · ' : '') + n.data.aspect + (service(modelOf(n)) !== GeminiService ? ' · crop preview (add a Gemini key for AI shots)' : '')));
     body.append(h('div', { class: 'nfoot' },
       h('button', { class: 'btn sm primary nodrag', disabled: n.status === 'running', onclick: () => { commit(); if (n.results.length) n.data.seed = (n.data.seed || 0) + 1; runNode(n.id); }, html: ic('retry') + (n.results.length ? 'Regenerate' : 'Render') }),
       h('span', { class: 'grow' }),
@@ -1328,7 +1361,7 @@ function settingsBody(n, onNode) {
   if (n.type === 'generate' || n.type === 'detail' || n.type === 'plan' || (n.type === 'edit' && n.data.aiRepaint)) {
     const md = modelOf(n);
     body.append(grp('AI model', h('select', { class: 'sel-model', id: ID('model-select'), onchange: e => upd(() => { n.data.model = e.target.value; }) }, ...MODELS.map(m => h('option', { value: m.id, selected: m.id === md.id }, m.name + ' (' + m.by + ')'))),
-      h('span', { class: 'muted', style: 'font-size:12px;line-height:1.45' }, md.note + (isReal(md) ? ' Connected with your Gemini key.' : md.api === 'gemini' ? ' Add your Gemini API key in Settings for real images. Until then results are mock previews.' : ' Not connected yet, so results are mock previews. Use a Nano Banana model with your Gemini key for real images.'))));
+      h('span', { class: 'muted', style: 'font-size:12px;line-height:1.45' }, md.note + (md.api === 'free' ? '' : isReal(md) ? ' Connected with your Gemini key.' : md.api === 'gemini' ? ' Add your Gemini API key in Settings for real images. Until then results are mock previews.' : ' Not connected yet, so results are mock previews. Use a Nano Banana model with your Gemini key for real images.'))));
   }
   if (n.type === 'generate') {
     const presets = ['16:9', '3:4', '4:5', '1:1', '9:16']; const isCustom = !presets.includes(n.data.aspect);
@@ -1417,7 +1450,7 @@ async function execute(n) {
       if (!n.data.region) n.data.region = SHOTS[0].region;
       n.progress = 0; setStatus(n, 'running'); const md = modelOf(n);
       let url;
-      if (service(md) !== MockService) { const im = await loadImg(src); prog(0.2); url = await gemCall(md, [{ text: shotPrompt(n) }, imgPart(src)], n.data.aspect, n.data.res || '4K'); }
+      if (service(md) === GeminiService) { const im = await loadImg(src); prog(0.2); url = await gemCall(md, [{ text: shotPrompt(n) }, imgPart(src)], n.data.aspect, n.data.res || '4K'); }
       else { for (let i = 1; i <= 6; i++) { await wait(70); prog(i / 8); } url = await cropShot(src, n.data.region, n.data.aspect, n.data.seed || 0); }
       prog(1); if (!nodeById(n.id)) return false;
       const k = uid(); S.doc.assets[k] = url; n.results = [k]; n.sel = 0; setStatus(n, 'done'); return true;
@@ -1441,7 +1474,7 @@ async function execute(n) {
       if (!origIds.length && directIds.length) { origIds = directIds.slice(0, 1); directIds = directIds.slice(1); }
       const refIds = pnodes.flatMap(pn => insOf(pn).filter(q => /^ref/.test(q.id)).flatMap(q => inputsList(pn, q.id).flatMap(s => imagesOf(s)))).concat(directIds);
       const all = [...new Set([...origIds, ...refIds])];
-      if (all.length > md.refs) toast(`${md.name} takes up to ${md.refs} images. Using the first ${md.refs}.`);
+      if (md.refs && all.length > md.refs) toast(`${md.name} takes up to ${md.refs} images. Using the first ${md.refs}.`);
       const refs = all.slice(0, md.refs).map(imgSrc).filter(Boolean); const hasOriginal = origIds.length > 0;
       n.progress = 0; setStatus(n, 'running');
       const urls = await service(md).generate({ prompt, refs, hasOriginal, origCount: Math.min(origIds.length, refs.length), aspect: n.data.aspect, count: n.data.count, model: md.name, md, res: n.data.res || '4K', onProgress: prog });
