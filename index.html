@@ -652,7 +652,16 @@ async function gemCall(md, parts, aspect, res) {
   try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${md.apiModel}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) }); }
   catch (e) { throw new Error('Could not reach Google. The shared Claude page blocks outside connections, so open the APSECT STUDIO+ app file in Chrome or Edge to use your key.'); }
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error('Google said: ' + ((j.error && j.error.message) || r.status) + (r.status === 400 || r.status === 403 ? ' (check the API key and that billing is on for image models)' : ''));
+  if (!r.ok) {
+    const msg = (j.error && j.error.message) || String(r.status);
+    if (r.status === 429 || /quota|RESOURCE_EXHAUSTED/i.test(msg)) {
+      if (/free_tier|limit: 0/i.test(msg)) throw new Error('Your Google key has no free quota for image models. Turn on billing: open aistudio.google.com, go to Billing (or Get API key → Set up billing), add a payment method, then press Retry.');
+      const wait = (msg.match(/retry in ([\d.]+)s/i) || [])[1];
+      throw new Error('Google limit reached for now.' + (wait ? ' Try again in about ' + Math.ceil(+wait / 60) + ' min.' : ' Wait a minute and press Retry.'));
+    }
+    if (/API key not valid|API_KEY_INVALID/i.test(msg)) throw new Error('Google says the API key is not valid. Copy the key again from aistudio.google.com/apikey and save it in AI settings.');
+    throw new Error('Google said: ' + msg.slice(0, 220) + (r.status === 400 || r.status === 403 ? ' (check the API key and that billing is on for image models)' : ''));
+  }
   const ps = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
   const img = ps.find(q => q.inlineData || q.inline_data); const d = img && (img.inlineData || img.inline_data);
   if (!d) throw new Error('Google returned no image' + (ps.find(q => q.text) ? ': ' + ps.find(q => q.text).text.slice(0, 160) : '. Try rewording the prompt.'));
