@@ -1,0 +1,1920 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>APSECT STUDIO+</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+[hidden]{display:none!important}
+/* Layout: full-bleed app. Home = scrolling hero + grid; Editor = infinite dot-grid stage with floating chrome. Dark-first. */
+:root{
+  --bg:#09090a; --bg2:#101012; --dot:#2b2b30; --card:#18181b; --card2:#212125; --line:#2d2d33;
+  --wire:#b4b3bb; --fg:#f3f2ee; --mut:#9a99a2; --acc:#ff7a1a; --acc-soft:rgba(255,122,26,.16); --acc-fg:#160900;
+  --primary:#f3f2ee; --primary-fg:#09090a; --danger:#ff5252; --ok:#37c98a; --sticky:#ffd66b; --sticky-fg:#2a2205;
+  --shadow:0 10px 32px rgba(0,0,0,.5); --shadow-sm:0 2px 10px rgba(0,0,0,.35);
+  --f-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif; --f-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#f6f5f2; --bg2:#ffffff; --dot:#d3d1cb; --card:#ffffff; --card2:#f1f0ec; --line:#e1dfd9;
+  --wire:#86858d; --fg:#111111; --mut:#67666d; --acc:#ff6a00; --acc-soft:rgba(255,106,0,.12); --acc-fg:#ffffff;
+  --primary:#111111; --primary-fg:#ffffff; --danger:#e5383b; --ok:#1f9d63; --sticky:#ffe58a; --sticky-fg:#2a2205;
+  --shadow:0 10px 30px rgba(20,20,20,.12); --shadow-sm:0 2px 8px rgba(20,20,20,.08); color-scheme:light;
+}}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg2:#ffffff; --dot:#d3d1cb; --card:#ffffff; --card2:#f1f0ec; --line:#e1dfd9;
+  --wire:#86858d; --fg:#111111; --mut:#67666d; --acc:#ff6a00; --acc-soft:rgba(255,106,0,.12); --acc-fg:#ffffff;
+  --primary:#111111; --primary-fg:#ffffff; --danger:#e5383b; --ok:#1f9d63; --sticky:#ffe58a; --sticky-fg:#2a2205;
+  --shadow:0 10px 30px rgba(20,20,20,.12); --shadow-sm:0 2px 8px rgba(20,20,20,.08); color-scheme:light;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;overflow:hidden}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ico{width:18px;height:18px;flex:none;display:block}
+#app{position:fixed;inset:0}
+.view{position:absolute;inset:0}
+
+/* ---------- shared controls ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--mut)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.dark{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
+.btn.sm{height:28px;padding:0 10px;font-size:12.5px;border-radius:8px;gap:6px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ibtn{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;border:0;background:transparent;color:var(--fg)}
+.ibtn:hover{background:var(--card2)}
+.ibtn.on{background:var(--acc-soft);color:var(--acc)}
+.ibtn:disabled{opacity:.35;cursor:not-allowed}
+.chip{height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:12.5px;font-variant-numeric:tabular-nums}
+.chip.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
+.field{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;resize:vertical;line-height:1.45}
+.field:focus{outline:none;border-color:var(--acc)}
+.label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.muted{color:var(--mut)}
+
+/* ---------- HOME ---------- */
+#home{overflow-y:auto;overflow-x:hidden;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.home-in{max-width:1240px;margin:0 auto}
+.home-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;letter-spacing:.02em}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--acc);display:grid;place-items:center;color:var(--acc-fg);flex:none}
+.mark svg{width:18px;height:18px}
+.hero{position:relative;height:540px;border-radius:24px;overflow:hidden;border:1px solid var(--line);
+  background-color:var(--bg2);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:22px 22px}
+.hero svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero svg.links path{fill:none;stroke:var(--wire);stroke-width:1.5;opacity:.7}
+.hero svg.links circle{fill:var(--bg2);stroke:var(--wire);stroke-width:1.5}
+.hero-title{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;padding:0 16px 150px}
+.hero-title h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(44px,8.4vw,108px);letter-spacing:-.035em;line-height:.92;text-wrap:balance}
+.hero-title h1 em{font-style:normal;color:var(--acc)}
+.hero-title p{margin:16px auto 0;max-width:46ch;color:var(--mut);font-size:15px;line-height:1.5}
+.fcard{position:absolute;width:150px;border-radius:14px;background:var(--card);border:1px solid var(--line);padding:6px;box-shadow:var(--shadow);animation:float 7s ease-in-out infinite}
+.fcard canvas{display:block;width:100%;border-radius:9px}
+.fcard span{display:block;font-size:11px;color:var(--mut);padding:6px 4px 2px}
+.fcard.c0{left:5%;top:9%}.fcard.c1{left:7%;top:56%}.fcard.c2{left:calc(50% - 75px);bottom:22px}.fcard.c3{right:6%;top:54%}.fcard.c4{right:5%;top:8%}
+@keyframes float{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.fcard{animation:none}}
+.tabs{display:flex;gap:4px;margin:28px 0 18px;border-bottom:1px solid var(--line)}
+.tab{border:0;background:none;padding:10px 14px;font-weight:500;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--fg);border-bottom-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.pcard{position:relative;border-radius:16px;background:var(--card);border:1px solid var(--line);overflow:hidden;cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column}
+.pcard:hover{border-color:var(--mut)}
+.pcard .thumb{aspect-ratio:16/10;background:var(--card2);display:grid;place-items:center;overflow:hidden;max-width:100%}
+.pcard .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pcard .meta{padding:12px 14px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pcard .meta b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard .meta small{color:var(--mut);font-size:12px}
+.pcard .meta > div{min-width:0}
+.pcard.new{border-style:dashed;align-items:center;justify-content:center;min-height:220px;background:transparent;gap:10px;color:var(--mut);font-weight:500}
+.pcard.new .plus{width:48px;height:48px;border-radius:14px;background:var(--acc);color:var(--acc-fg);display:grid;place-items:center}
+.pcard.new:hover{border-color:var(--acc);color:var(--fg)}
+.tpl-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mut);padding:0 14px 14px}
+.tpl-flow i{font-style:normal;padding:3px 8px;border-radius:6px;background:var(--card2);color:var(--fg)}
+.empty-note{color:var(--mut);padding:8px 2px}
+
+/* ---------- EDITOR ---------- */
+#stage{position:absolute;inset:0;z-index:0;overflow:hidden;background-color:var(--bg);touch-action:none;
+  background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px)}
+#stage.hand{cursor:grab}#stage.panning{cursor:grabbing}
+#stage.tool-text,#stage.tool-sticky,#stage.tool-shape,#stage.tool-arrow,#stage.tool-comment{cursor:crosshair}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#wires{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+#wires path.w{fill:none;stroke:var(--wire);stroke-width:2;opacity:.9}
+#wires path.hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
+#wires g.sel path.w{stroke:var(--acc);opacity:1}
+#wires rect.vframe{fill:var(--acc-soft);stroke:var(--acc);stroke-width:1.5;stroke-dasharray:6 6;opacity:.55}
+#wires text.vlabel{fill:var(--acc);font:600 12px var(--f-body);letter-spacing:.04em}
+#wires path.temp{fill:none;stroke:var(--acc);stroke-width:2;stroke-dasharray:6 5}
+#wires circle.end{fill:var(--wire)}
+.selbox{position:absolute;border:1px solid var(--acc);background:var(--acc-soft);pointer-events:none;border-radius:4px}
+
+.node{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);user-select:none}
+.node.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),var(--shadow)}
+.node.st-error{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
+.nhead{display:flex;align-items:center;gap:8px;padding:10px 10px 8px 12px;cursor:grab;position:relative}
+.nhead .t{font-weight:600;font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nhead .ti{width:24px;height:24px;border-radius:7px;background:var(--card2);display:grid;place-items:center;color:var(--acc)}
+.nhead .ti svg{width:14px;height:14px}
+.node.t-detail .nhead .ti,.node.t-plan .nhead .ti{background:var(--acc-soft)}
+.pill{font-size:10.5px;padding:2px 7px;border-radius:99px;background:var(--card2);color:var(--mut);font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.pill.running{color:var(--acc);background:var(--acc-soft)}
+.pill.done{color:var(--ok)}
+.pill.error{color:var(--danger)}
+.rbtn{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;padding:0}
+.rbtn svg{width:12px;height:12px}
+.rbtn:hover{border-color:var(--acc);color:var(--acc)}
+.rbtn.xbtn:hover{border-color:var(--danger);color:var(--danger)}
+.addref{display:flex;gap:6px;padding:0 2px}
+.addref .btn{flex:1;justify-content:center;border-style:dashed}
+.anno-x{position:absolute;top:-12px;right:-12px;width:24px;height:24px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);display:none;place-items:center;padding:0;box-shadow:var(--shadow-sm);pointer-events:auto;z-index:3}
+.anno-x svg{width:12px;height:12px}
+.anno-x:hover{color:var(--danger);border-color:var(--danger)}
+.node.anno.sel .anno-x{display:grid}
+.prow.orig > span:nth-child(2){color:var(--acc);font-weight:600}
+.nbody{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.prow{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);height:24px;padding:0 2px}
+.prow .pv{font-size:11px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .pv.on{color:var(--fg)}
+.port{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--wire);top:50%;margin-top:-7px;cursor:crosshair;z-index:2}
+.port::after{content:"";position:absolute;inset:-7px;border-radius:50%}
+.port.in,.port.out{position:relative;top:auto;left:auto;right:auto;margin:0}
+.node.wf{margin-bottom:0}
+.pbar{position:absolute;inset:0;pointer-events:none;z-index:2}
+.pbar .pins{position:absolute;left:-8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;align-items:center}
+.pbar > .pwrap{position:absolute;right:-8px;top:50%;margin-top:-7px}
+.pwrap{position:relative;display:grid;place-items:center;pointer-events:auto;height:14px}
+.pwrap i{position:absolute;top:50%;transform:translateY(-50%);font-style:normal;font-size:10px;line-height:1;color:var(--mut);white-space:nowrap;pointer-events:none;letter-spacing:.02em}
+.pins .pwrap i{right:20px}
+.pbar > .pwrap i{left:20px}
+.pwrap.orig i{color:var(--acc);font-weight:600}
+.port[data-t="image"]{border-color:var(--acc)}
+.port.linked{background:var(--wire)}
+.port[data-t="image"].linked{background:var(--acc)}
+.port:hover,.port.target{transform:scale(1.3)}
+.port.dim{opacity:.25}
+.outlabel{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:10.5px;color:var(--mut)}
+.nta{width:100%;min-height:96px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;resize:none;line-height:1.45;font-size:13px;user-select:text}
+.nta:focus{outline:none;border-color:var(--acc)}
+.drop{border:1.5px dashed var(--line);border-radius:12px;min-height:150px;display:grid;place-items:center;text-align:center;color:var(--mut);font-size:12.5px;padding:12px;cursor:pointer}
+.drop:hover,.node.dragover .drop{border-color:var(--acc);color:var(--fg)}
+.preview{position:relative;border-radius:12px;overflow:hidden;background:var(--card2);display:grid;place-items:center;max-width:100%}
+.preview img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.preview .ph{color:var(--mut);font-size:12px;text-align:center;padding:10px}
+.thumbs{display:flex;gap:6px}
+.thumbs button{flex:1;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;aspect-ratio:1;background:var(--card2)}
+.thumbs button.on{border-color:var(--acc)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.nfoot{display:flex;gap:6px;align-items:center}
+.nset{display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:12px;cursor:default;user-select:none;margin-top:2px}
+.nset-h{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;border-bottom:1px solid var(--line);font-size:12px}
+.nset-h b{flex:1;font-weight:600}
+.nset-h .ti{color:var(--acc);display:grid;place-items:center}
+.nset-h .ti svg{width:14px;height:14px}
+.nsetb{display:flex;flex-direction:column;gap:10px;padding:10px}
+.nsetb .grp{display:flex;flex-direction:column;gap:5px}
+.nsetb .label{font-size:10px}
+.nsetb .row{display:flex;gap:5px;flex-wrap:wrap}
+.nsetb .chip{height:24px;font-size:11px;padding:0 8px}
+.nsetb .ptitle{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 8px;width:100%;font-size:12px}
+.nsetb .field{font-size:12px;padding:7px 9px;background:var(--card);user-select:text}
+.nsetb .sel-model{font-size:12px;padding:6px 8px;background:var(--card)}
+.nsetb .muted{font-size:11px!important;line-height:1.4!important}
+.nsetb .btn.sm{height:28px}
+.nsetb .xrow{font-size:11.5px!important}
+.nset-show{align-self:flex-start}
+.rawbox{display:flex;flex-direction:column;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:default;user-select:none}
+.rawbox input[type=range]{height:16px}
+.nfoot .grow{flex:1}
+.busy{position:absolute;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;color:#fff;font-size:12px;gap:8px;align-content:center}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:var(--acc);animation:spin .8s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:3px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden;width:120px}
+.bar i{display:block;height:100%;background:var(--acc);width:0}
+.err{font-size:12px;color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent);border-radius:8px;padding:7px 9px;line-height:1.4}
+.role{font-size:11px;color:var(--mut)}
+
+/* annotations */
+.node.anno{background:transparent;border-color:transparent;box-shadow:none;border-radius:8px}
+.node.anno.sel{box-shadow:0 0 0 1.5px var(--acc)}
+.anno-text{font-family:var(--f-display);font-size:22px;font-weight:600;padding:4px 6px;min-width:40px;outline:none;line-height:1.2;white-space:pre-wrap;cursor:move}
+.anno-sticky{background:var(--sticky);color:var(--sticky-fg);border-radius:6px;padding:14px;min-height:100%;font-size:14px;line-height:1.45;box-shadow:var(--shadow-sm);white-space:pre-wrap;outline:none;cursor:move}
+.anno-shape{width:100%;height:100%;border:2px solid var(--wire);border-radius:14px;background:color-mix(in srgb,var(--wire) 7%,transparent)}
+.anno-comment{display:flex;gap:8px;align-items:flex-start;cursor:move}
+.anno-comment .pin{width:28px;height:28px;border-radius:14px 14px 14px 4px;background:var(--acc);color:var(--acc-fg);display:grid;place-items:center;flex:none}
+.anno-comment .pin svg{width:15px;height:15px}
+.anno-comment .txt{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;min-width:120px;max-width:240px;outline:none;white-space:pre-wrap;line-height:1.4;box-shadow:var(--shadow-sm)}
+[contenteditable="true"]{cursor:text;user-select:text}
+.anno svg.arrow{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.anno svg.arrow path{stroke:var(--fg);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.anno svg.arrow path.hit{stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:move}
+.node.anno.sel svg.arrow path:not(.hit){stroke:var(--acc)}
+.node.t-arrow{pointer-events:none}
+.resize{position:absolute;right:-6px;bottom:-6px;width:14px;height:14px;border-radius:4px;background:var(--acc);cursor:nwse-resize;display:none}
+.node.sel .resize{display:block}
+
+/* chrome */
+.topbar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px))}
+.topbar > *{pointer-events:auto}
+#editor > :not(#stage){z-index:40}
+.tb-left,.tb-right{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--shadow-sm);min-width:0}
+.tb-left .mark{cursor:pointer;border:0}
+.pname{background:transparent;border:1px solid transparent;border-radius:8px;padding:5px 8px;font-weight:600;width:min(260px,40vw);font-size:14px}
+.pname:hover{border-color:var(--line)}
+.pname:focus{outline:none;border-color:var(--acc);background:var(--bg2)}
+.saved{font-size:12px;color:var(--mut);padding:0 6px;white-space:nowrap}
+.svc{display:inline-flex;align-items:center;gap:6px;font-size:12px;height:30px;padding:0 10px;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--mut)}
+.svc b{color:var(--acc);font-weight:600}
+.leftbar{position:absolute;left:max(14px,env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;box-shadow:var(--shadow-sm)}
+.leftbar .zl{font-size:11px;text-align:center;color:var(--mut);padding:4px 0;font-variant-numeric:tabular-nums}
+.leftbar hr{border:0;border-top:1px solid var(--line);margin:3px 4px;width:auto}
+.toolbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:var(--shadow);max-width:calc(100vw - 24px);overflow-x:auto}
+.toolbar .sep{width:1px;height:24px;background:var(--line);margin:0 4px;flex:none}
+.toolbar .addbtn{background:var(--acc);color:var(--acc-fg);border-radius:11px}
+.toolbar .addbtn:hover{background:var(--acc);filter:brightness(1.08)}
+.toolbar .ibtn{flex:none}
+.menu{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;min-width:200px;z-index:50}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 10px;border-radius:9px;text-align:left;font-size:13px}
+.menu button:hover{background:var(--card2)}
+.menu button.danger{color:var(--danger)}
+.menu button .d{display:block;font-size:11.5px;color:var(--mut);margin-top:1px}
+.menu button .ti{width:30px;height:30px;border-radius:9px;background:var(--card2);display:grid;place-items:center;color:var(--acc);flex:none}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+.menu .mh{padding:6px 10px 4px}
+.panel{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(70px + env(safe-area-inset-top,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:300px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.panel header{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+.panel header b{flex:1;font-family:var(--f-display);font-size:16px}
+.panel .pbody{padding:14px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;flex:1}
+.panel .grp{display:flex;flex-direction:column;gap:8px}
+.panel .row{display:flex;gap:6px;flex-wrap:wrap}
+.panel .ptitle{background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper span{width:30px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+.minimap{position:absolute;left:calc(70px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:200px;height:130px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-sm);overflow:hidden;cursor:pointer}
+.minimap canvas{width:100%;height:100%;display:block}
+.hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--mut);pointer-events:none}
+.hint b{display:block;font-family:var(--f-display);font-size:20px;color:var(--fg);margin-bottom:6px}
+
+/* overlays */
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(20px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.lightbox img{max-width:100%;max-height:calc(100% - 70px);border-radius:10px;object-fit:contain}
+.lightbox .lbar{display:flex;gap:8px;align-items:center;color:#fff}
+.lightbox .lbar .btn{background:#222;border-color:#333;color:#fff}
+.lightbox .close{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));color:#fff}
+.lightbox .close:hover{background:#222}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:110;display:grid;place-items:center;padding:16px}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);width:min(440px,100%);padding:20px;display:flex;flex-direction:column;gap:14px}
+.modal h3{margin:0;font-family:var(--f-display);font-size:19px}
+.modal p{margin:0;color:var(--mut);line-height:1.5}
+.modal .acts{display:flex;justify-content:flex-end;gap:8px}
+.modal .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.modal .opt.on{border-color:var(--acc);background:var(--acc-soft)}
+.modal.wide{width:min(760px,100%);max-height:calc(100% - 24px);overflow-y:auto}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;max-height:280px;overflow-y:auto;padding:2px}
+.xitem{position:relative;border:2px solid var(--line);border-radius:12px;overflow:hidden;padding:0;background:var(--card2);text-align:left}
+.xitem img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.xitem span{display:block;font-size:11.5px;padding:5px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xitem.on{border-color:var(--acc)}
+.xitem .ck{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:6px;background:rgba(0,0,0,.55);border:1.5px solid #fff;display:grid;place-items:center;color:#fff}
+.xitem.on .ck{background:var(--acc);border-color:var(--acc)}
+.xitem .ck svg{width:13px;height:13px}
+.xrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.xinfo{font-size:12.5px;color:var(--mut);line-height:1.45;font-variant-numeric:tabular-nums}
+.xinfo.warn{color:var(--danger)}
+.sel-model{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.custom-ar{display:flex;align-items:center;gap:6px}
+.custom-ar input{width:64px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-variant-numeric:tabular-nums}
+.modal .opt small{display:block;color:var(--mut);margin-top:2px;line-height:1.4}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(74px + env(safe-area-inset-top,0px));background:var(--primary);color:var(--primary-fg);padding:9px 14px;border-radius:10px;font-size:13px;z-index:120;box-shadow:var(--shadow);max-width:calc(100vw - 32px)}
+
+@media (max-width:720px){
+  .panel{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));width:auto;top:auto;height:46%}
+  .minimap{display:none}
+  .saved,.svc span,#exportBtn .xl,#tplBtn .xl{display:none}
+  .hero{height:500px}
+  .fcard{width:104px}
+  .fcard.c1,.fcard.c3,.fcard.c4{display:none}
+  .fcard.c0{left:16px;top:auto;bottom:22px}.fcard.c2{left:auto;right:16px;bottom:22px}
+  .hero-title{padding-bottom:170px}
+}
+</style>
+
+<div id="app">
+  <div id="home" class="view"></div>
+  <div id="editor" class="view" hidden></div>
+</div>
+
+<script>
+'use strict';
+/* ================= helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v; // trusted strings only (icons)
+    else if (k === 'style') el.style.cssText = v;
+    else if (k in el && k !== 'list' && k !== 'type') { try { el[k] = v; } catch (e) { el.setAttribute(k, v); } }
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return el;
+}
+const I = {
+  select:'<path d="M6 3.5l12.5 7.2-5.6 1.7-2.4 5.6z"/>',
+  hand:'<path d="M8 12.5V6a1.5 1.5 0 013 0v5.5M11 11V4.5a1.5 1.5 0 013 0V11M14 11V5.8a1.5 1.5 0 013 0V12M17 9.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1.5a6 6 0 01-4.9-2.5l-3-4.3a1.6 1.6 0 012.5-2L8 14"/>',
+  text:'<path d="M5 7V4.5h14V7M12 4.5v15M9 19.5h6"/>',
+  sticky:'<path d="M4.5 4.5h15v9.5l-5.5 5.5h-9.5z"/><path d="M14 19.5V14h5.5"/>',
+  shape:'<rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/>',
+  arrow:'<path d="M5 19L19 5M10 5h9v9"/>',
+  comment:'<path d="M4.5 5h15v11H9.5l-5 4z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  sliders:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  tpl:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M10.5 7h3.5a3 3 0 013 3v3.5"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  export:'<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 13v6h14v-6"/>',
+
+  undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/>',
+  redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/>',
+  fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  map:'<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+  zin:'<circle cx="11" cy="11" r="6.5"/><path d="M11 8v6M8 11h6M20 20l-4.3-4.3"/>',
+  zout:'<circle cx="11" cy="11" r="6.5"/><path d="M8 11h6M20 20l-4.3-4.3"/>',
+  play:'<path d="M7 4.5l12 7.5-12 7.5z" fill="currentColor" stroke="none"/>',
+  download:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+  dots:'<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
+  img:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-9 8.5"/>',
+  wand:'<path d="M4 20L15 9"/><path d="M14 3.5v3M19.5 9h-3M18 5l-2 2M9.5 4l.6 1.6M20 14.5l-1.6-.6"/>',
+  brush:'<path d="M14.5 4.5l5 5-8.5 8.5H6v-5z"/><path d="M12.5 6.5l5 5"/>',
+  lines:'<path d="M5 6.5h14M5 11.5h14M5 16.5h9"/>',
+  upload:'<path d="M12 16V4.5M7 9.5l5-5 5 5M5 20h14"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  retry:'<path d="M20 11a8 8 0 00-14.3-4.3L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0014.3 4.3L20 15"/><path d="M20 20v-5h-5"/>',
+  copy:'<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V5.5a1 1 0 00-1-1h-9a1 1 0 00-1 1v9a1 1 0 001 1h3"/>',
+  trash:'<path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l1 13h9l1-13M9.5 7V4h5v3"/>',
+  use:'<path d="M4 12h11M11 6l6 6-6 6M20 5v14"/>',
+  plug:'<path d="M9 3v5M15 3v5M6.5 8h11v3a5.5 5.5 0 01-11 0zM12 16.5V21"/>',
+  render:'<path d="M5 4.5l13 7.5-13 7.5z"/><path d="M19 4v16"/>',
+  logo:'<circle cx="6" cy="7" r="2.3" fill="currentColor" stroke="none"/><circle cx="18" cy="17" r="2.3" fill="currentColor" stroke="none"/><path d="M8 7c6 0 4 10 8 10" stroke-width="2"/><path d="M15 5h5M17.5 2.5v5" stroke-width="2"/>',
+};
+const ic = (n, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+function ago(ts) {
+  const s = Math.max(0, (Date.now() - ts) / 1000);
+  if (s < 45) return 'just now';
+  const m = s / 60; if (m < 60) return Math.round(m) + (Math.round(m) === 1 ? ' minute ago' : ' minutes ago');
+  const hr = m / 60; if (hr < 24) return Math.round(hr) + (Math.round(hr) === 1 ? ' hour ago' : ' hours ago');
+  const d = hr / 24; if (d < 30) return Math.round(d) + (Math.round(d) === 1 ? ' day ago' : ' days ago');
+  return new Date(ts).toLocaleDateString();
+}
+function hash(str) { let x = 2166136261; for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s = Math.imul(s ^ (s >>> 15), 2246822507) ^ Math.imul(s ^ (s >>> 13), 3266489909); s ^= s >>> 16; return (s >>> 0) / 4294967296; }; }
+function dataURLtoBlob(u) {
+  const [head, b64] = u.split(','); const mime = (head.match(/data:([^;]+)/) || [])[1] || 'image/png';
+  const bin = atob(b64); const arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+function loadImg(src) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Could not read that image')); im.src = src; }); }
+function drawCover(ctx, im, w, h) {
+  const r = Math.max(w / im.width, h / im.height); const iw = im.width * r, ih = im.height * r;
+  ctx.drawImage(im, (w - iw) / 2, (h - ih) / 2, iw, ih);
+}
+async function shrink(src, max = 2048, q = 0.9) {
+  const im = await loadImg(src); const r = Math.min(1, max / Math.max(im.width, im.height));
+  const c = document.createElement('canvas'); c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q);
+}
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+let toastT;
+function toast(msg) { $('.toast')?.remove(); clearTimeout(toastT); const t = h('div', { class: 'toast', role: 'status' }, msg); document.body.append(t); toastT = setTimeout(() => t.remove(), 2600); }
+
+/* ================= storage (IndexedDB, saved in this browser) ================= */
+const Store = (() => {
+  const mem = new Map(); let dbp = null; let ok = true;
+  function open() {
+    if (dbp) return dbp;
+    dbp = new Promise(res => {
+      const t = setTimeout(() => { ok = false; res(null); }, 2500);
+      try {
+        const r = indexedDB.open('apsect-studio', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => { clearTimeout(t); res(r.result); };
+        r.onerror = () => { clearTimeout(t); ok = false; res(null); };
+      } catch (e) { clearTimeout(t); ok = false; res(null); }
+    });
+    return dbp;
+  }
+  async function get(k) {
+    const db = await open(); if (!db) return mem.get(k);
+    return new Promise(res => { try { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result ?? mem.get(k)); q.onerror = () => res(mem.get(k)); } catch (e) { res(mem.get(k)); } });
+  }
+  async function set(k, v) {
+    mem.set(k, v); const db = await open(); if (!db) return false;
+    return new Promise(res => { try { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => { ok = false; res(false); }; } catch (e) { ok = false; res(false); } });
+  }
+  async function del(k) {
+    mem.delete(k); const db = await open(); if (!db) return;
+    return new Promise(res => { try { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = () => res(); tx.onerror = () => res(); } catch (e) { res(); } });
+  }
+  return { get, set, del, get ok() { return ok; } };
+})();
+
+/* ================= sample pictures (drawn in code) ================= */
+function paintModel(c, seed = 3) {
+  // SketchUp-style massing model: flat white faces, black edges, pale sky
+  const x = c.getContext('2d'), w = c.width, hh = c.height, R = rng(seed);
+  const g = x.createLinearGradient(0, 0, 0, hh); g.addColorStop(0, '#d9e3ea'); g.addColorStop(1, '#eef2f4');
+  x.fillStyle = g; x.fillRect(0, 0, w, hh);
+  const gy = hh * 0.72; x.fillStyle = '#c9cfc3'; x.fillRect(0, gy, w, hh - gy);
+  x.lineWidth = Math.max(1, w / 420); x.strokeStyle = '#1d1d1d'; x.lineJoin = 'round';
+  const blocks = [[0.12, 0.30, 0.34], [0.40, 0.42, 0.22], [0.58, 0.26, 0.30]];
+  blocks.forEach(([bx, bw, bh], i) => {
+    const X = bx * w, W = bw * w, H = bh * hh * 1.6, Y = gy - H, d = w * 0.05;
+    x.fillStyle = '#dcdcdc'; x.beginPath(); x.moveTo(X + W, Y); x.lineTo(X + W + d, Y - d * 0.6); x.lineTo(X + W + d, gy - d * 0.6); x.lineTo(X + W, gy); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = '#f2f2f2'; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + d, Y - d * 0.6); x.lineTo(X + W + d, Y - d * 0.6); x.lineTo(X + W, Y); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = '#ffffff'; x.fillRect(X, Y, W, H); x.strokeRect(X, Y, W, H);
+    const cols = 3 + (i % 2), rows = Math.max(2, Math.round(H / (hh * 0.09)));
+    for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+      const ww = W / cols, wh = H / rows; x.fillStyle = '#b9c7cf';
+      x.fillRect(X + k * ww + ww * 0.18, Y + r * wh + wh * 0.22, ww * 0.64, wh * 0.56); x.strokeRect(X + k * ww + ww * 0.18, Y + r * wh + wh * 0.22, ww * 0.64, wh * 0.56);
+    }
+  });
+  for (let t = 0; t < 4; t++) { const tx = w * (0.06 + R() * 0.9), tr = hh * (0.06 + R() * 0.04); x.fillStyle = '#e9efe6'; x.beginPath(); x.arc(tx, gy - tr * 1.2, tr, 0, 7); x.fill(); x.stroke(); x.beginPath(); x.moveTo(tx, gy - tr * 0.2); x.lineTo(tx, gy); x.stroke(); }
+  x.strokeStyle = 'rgba(0,0,0,.15)'; x.beginPath(); x.moveTo(0, gy); x.lineTo(w, gy); x.stroke();
+}
+function paintReference(c, seed = 7, mood = 'sunset') {
+  const x = c.getContext('2d'), w = c.width, hh = c.height, R = rng(seed);
+  const pal = mood === 'night' ? ['#0d1b3d', '#28356b', '#5a4a8a'] : mood === 'day' ? ['#7fb3e0', '#bcd8ee', '#f2e9d8'] : ['#2b2a4c', '#d9675a', '#f7b267'];
+  const g = x.createLinearGradient(0, 0, 0, hh); g.addColorStop(0, pal[0]); g.addColorStop(0.55, pal[1]); g.addColorStop(1, pal[2]);
+  x.fillStyle = g; x.fillRect(0, 0, w, hh);
+  const gy = hh * 0.74;
+  x.fillStyle = mood === 'day' ? '#4a5a48' : '#1b1714';
+  for (let i = 0; i < 6; i++) { const bx = w * (i / 6) + R() * 20, bw = w * (0.12 + R() * 0.1), bh = hh * (0.18 + R() * 0.32); x.fillRect(bx, gy - bh, bw, bh);
+    for (let r = 0; r < 8; r++) for (let k = 0; k < 4; k++) if (R() > 0.45) { x.fillStyle = mood === 'day' ? 'rgba(220,235,245,.7)' : 'rgba(255,190,110,' + (0.5 + R() * 0.5) + ')'; x.fillRect(bx + bw * (0.1 + k * 0.22), gy - bh + bh * (0.08 + r * 0.11), bw * 0.13, bh * 0.06); }
+    x.fillStyle = mood === 'day' ? '#4a5a48' : '#1b1714'; }
+  x.fillStyle = mood === 'day' ? '#3b4a38' : '#0f0d0b'; x.fillRect(0, gy, w, hh - gy);
+  for (let t = 0; t < 7; t++) { const tx = R() * w, tr = hh * (0.05 + R() * 0.06); x.beginPath(); x.arc(tx, gy - tr * 0.8, tr, 0, 7); x.fill(); }
+}
+function sampleData(fn, w, hgt, ...a) { const c = document.createElement('canvas'); c.width = w; c.height = hgt; fn(c, ...a); return c.toDataURL('image/jpeg', 0.88); }
+
+/* ================= image service (pluggable) ================= */
+const PRESETS = [
+  { name: 'Golden hour', filter: 'contrast(1.08) saturate(1.22) sepia(.18) brightness(1.04)', tint: ['rgba(255,170,90,.55)', 'rgba(60,30,90,.35)'] },
+  { name: 'Soft overcast', filter: 'contrast(1.02) saturate(.88) brightness(1.08)', tint: ['rgba(210,225,235,.5)', 'rgba(120,130,140,.3)'] },
+  { name: 'Blue hour', filter: 'contrast(1.12) saturate(1.1) brightness(.82) hue-rotate(-8deg)', tint: ['rgba(60,90,200,.5)', 'rgba(255,150,60,.35)'] },
+  { name: 'Crisp daylight', filter: 'contrast(1.15) saturate(1.12) brightness(1.06)', tint: ['rgba(140,200,255,.4)', 'rgba(255,240,200,.3)'] },
+];
+function badge(x, w, hh, line1, line2) {
+  const s = Math.max(1, w / 1280); x.save(); x.font = `600 ${15 * s}px Inter, system-ui, sans-serif`;
+  const tw = Math.max(x.measureText(line1).width, x.measureText(line2).width * 0.85) + 26 * s;
+  x.fillStyle = 'rgba(0,0,0,.6)'; const bx = 18 * s, by = hh - 70 * s;
+  x.beginPath(); x.roundRect ? x.roundRect(bx, by, tw, 52 * s, 10 * s) : x.rect(bx, by, tw, 52 * s); x.fill();
+  x.fillStyle = '#ff7a1a'; x.fillText(line1, bx + 13 * s, by + 22 * s);
+  x.fillStyle = 'rgba(255,255,255,.85)'; x.font = `500 ${12.5 * s}px Inter, system-ui, sans-serif`; x.fillText(line2, bx + 13 * s, by + 40 * s); x.restore();
+}
+function vignette(x, w, hh, a = 0.45) { const g = x.createRadialGradient(w / 2, hh / 2, Math.min(w, hh) * 0.35, w / 2, hh / 2, Math.max(w, hh) * 0.75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`); x.fillStyle = g; x.fillRect(0, 0, w, hh); }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+const MockService = {
+  id: 'mock', name: 'Mock images',
+  async generate({ prompt, refs, aspect, count, model, onProgress }) {
+    const [aw, ah] = aspect.split(':').map(Number); const L = 1280;
+    const w = aw >= ah ? L : Math.round(L * aw / ah), hh = aw >= ah ? Math.round(L * ah / aw) : L;
+    const imgs = []; for (const r of refs) imgs.push(await loadImg(r));
+    const p = prompt.toLowerCase(); let start = hash(prompt) % 4;
+    if (/night|evening|dusk|blue hour/.test(p)) start = 2; else if (/golden|sunset|warm/.test(p)) start = 0; else if (/overcast|cloud|soft/.test(p)) start = 1; else if (/day|noon|bright/.test(p)) start = 3;
+    const steps = 10 + count * 4; for (let i = 1; i <= steps; i++) { await wait(90); onProgress?.(i / steps * 0.9); }
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const pr = PRESETS[(start + i) % 4]; const c = document.createElement('canvas'); c.width = w; c.height = hh; const x = c.getContext('2d');
+      x.filter = pr.filter;
+      if (imgs[1] && imgs[0]) { drawCover(x, imgs[1], w, hh); x.filter = 'none'; x.globalAlpha = 0.82; x.globalCompositeOperation = 'luminosity'; drawCover(x, imgs[0], w, hh); x.globalAlpha = 0.25; x.globalCompositeOperation = 'overlay'; drawCover(x, imgs[1], w, hh); }
+      else if (imgs[0]) drawCover(x, imgs[0], w, hh); else paintReference(c, hash(prompt) + i * 31, i % 2 ? 'night' : 'sunset');
+      x.filter = 'none';
+      if (imgs[2]) { x.globalAlpha = 0.15; x.globalCompositeOperation = 'overlay'; drawCover(x, imgs[2], w, hh); }
+      x.globalAlpha = 0.55; x.globalCompositeOperation = 'soft-light';
+      const g = x.createLinearGradient(0, 0, w * 0.3, hh); g.addColorStop(0, pr.tint[0]); g.addColorStop(1, pr.tint[1]); x.fillStyle = g; x.fillRect(0, 0, w, hh);
+      x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; vignette(x, w, hh, 0.4);
+      badge(x, w, hh, `MOCK PREVIEW · ${pr.name} · v${i + 1}`, `Placeholder for ${model || 'AI model'}. Connect an API key for real renders.`);
+      out.push(c.toDataURL('image/jpeg', 0.86));
+    }
+    onProgress?.(1); return out;
+  },
+  async edit({ image, instruction, model, onProgress }) {
+    const im = await loadImg(image); for (let i = 1; i <= 12; i++) { await wait(90); onProgress?.(i / 12 * 0.9); }
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'), w = c.width, hh = c.height;
+    const t = instruction.toLowerCase(); let f = 'contrast(1.1) saturate(1.15) brightness(1.03)', ov = null, glow = false;
+    if (/night|evening|dark|dusk/.test(t)) { f = 'brightness(.5) saturate(.9) contrast(1.15) hue-rotate(-12deg)'; ov = ['multiply', 'rgba(40,70,170,.45)']; glow = true; }
+    else if (/snow|winter/.test(t)) { f = 'brightness(1.12) saturate(.5) contrast(.95)'; ov = ['screen', 'rgba(220,235,255,.35)']; }
+    else if (/rain|overcast|cloud|fog/.test(t)) { f = 'saturate(.65) brightness(.92) contrast(1.05)'; ov = ['soft-light', 'rgba(120,140,160,.6)']; }
+    else if (/warm|sunset|golden/.test(t)) { f = 'sepia(.25) saturate(1.3) contrast(1.08)'; ov = ['soft-light', 'rgba(255,150,60,.6)']; }
+    else if (/background|sky/.test(t)) { ov = ['soft-light', 'rgba(255,122,26,.35)']; }
+    x.filter = f; x.drawImage(im, 0, 0); x.filter = 'none';
+    if (ov) { x.globalCompositeOperation = ov[0]; x.fillStyle = ov[1]; x.fillRect(0, 0, w, hh); x.globalCompositeOperation = 'source-over'; }
+    if (glow) { const R = rng(hash(instruction)); x.globalCompositeOperation = 'screen'; for (let i = 0; i < 14; i++) { const gx = R() * w, gy = hh * (0.3 + R() * 0.4), r = w * (0.02 + R() * 0.04); const g = x.createRadialGradient(gx, gy, 0, gx, gy, r); g.addColorStop(0, 'rgba(255,190,100,.85)'); g.addColorStop(1, 'rgba(255,190,100,0)'); x.fillStyle = g; x.fillRect(gx - r, gy - r, r * 2, r * 2); } x.globalCompositeOperation = 'source-over'; }
+    badge(x, w, hh, 'MOCK EDIT · ' + (instruction.length > 40 ? instruction.slice(0, 40) + '…' : instruction), `Placeholder for ${model || 'AI model'}. Connect an API key for real edits.`);
+    onProgress?.(1); return c.toDataURL('image/jpeg', 0.86);
+  },
+};
+const MODELS = [
+  { id: 'nano-banana-pro', api: 'gemini', apiModel: 'gemini-3-pro-image-preview', name: 'Nano Banana Pro', by: 'Google · Gemini 3 Pro Image', native: 4096, refs: 14, note: 'Best pick for hyper-realistic arch-viz: accurate materials, light and text. Makes up to 4K.' },
+  { id: 'nano-banana-2', api: 'gemini', apiModel: 'gemini-3.1-flash-image-preview', name: 'Nano Banana 2', by: 'Google · Gemini 3.1 Flash Image', native: 4096, refs: 14, note: 'Faster and cheaper than Pro with close quality. Good for quick drafts.' },
+  { id: 'gpt-image-2', api: 'openai', name: 'GPT Image 2', by: 'OpenAI · ChatGPT Images', native: 2048, refs: 10, note: 'Strong at following long prompts and precise edits. Makes up to about 2K.' },
+  { id: 'seedream-5', api: 'seedream', name: 'Seedream 5.0', by: 'ByteDance', native: 4096, refs: 10, note: 'Very photoreal and handles many reference images. Makes up to 4K.' },
+];
+const DEFAULT_MODEL = 'nano-banana-pro';
+const modelOf = n => MODELS.find(m => m.id === (n.data.model || DEFAULT_MODEL)) || MODELS[0];
+const RES = { '2K': 2048, '4K': 4096, '8K': 8192, '16K': 16384 };
+const FORMATS = [['webp', 'WebP'], ['jpg', 'JPG'], ['png', 'PNG'], ['pdf', 'PDF']];
+/* ---------- Camera Raw (runs in the browser, no AI needed) ---------- */
+const RAW = [
+  ['Light', [['exposure', 'Exposure'], ['contrast', 'Contrast'], ['highlights', 'Highlights'], ['shadows', 'Shadows'], ['whites', 'Whites'], ['blacks', 'Blacks']]],
+  ['Color', [['temp', 'Temperature'], ['tint', 'Tint'], ['vibrance', 'Vibrance'], ['saturation', 'Saturation']]],
+  ['Effects', [['clarity', 'Clarity'], ['vignette', 'Vignette']]],
+];
+const RAW_KEYS = RAW.flatMap(g => g[1].map(k => k[0]));
+const RAW_PRESETS = {
+  'Golden hour': { temp: 30, tint: 5, vibrance: 18, highlights: -15, shadows: 15, contrast: 8, vignette: 15 },
+  'Overcast soft': { temp: -6, contrast: -15, highlights: -25, shadows: 25, saturation: -10, clarity: -5 },
+  'Blue hour': { exposure: -20, temp: -30, tint: 8, contrast: 15, highlights: -20, vibrance: 15, vignette: 25 },
+  'Crisp daylight': { exposure: 8, contrast: 18, clarity: 22, vibrance: 15, whites: 12, blacks: -10 },
+  'Moody': { exposure: -12, contrast: 25, blacks: -22, saturation: -18, clarity: 15, vignette: 35 },
+  'Bright & airy': { exposure: 22, shadows: 30, contrast: -10, highlights: -15, saturation: -6, temp: 6 },
+};
+const adjOf = n => Object.assign(Object.fromEntries(RAW_KEYS.map(k => [k, 0])), n.data.adj || {});
+const rawActive = a => RAW_KEYS.some(k => a[k]);
+function adjFromPrompt(text) {
+  const t = text.toLowerCase(); const a = Object.fromEntries(RAW_KEYS.map(k => [k, 0])); let hit = 0;
+  const add = o => { hit++; for (const k in o) a[k] += o[k]; };
+  if (/warm|golden|sunset|sunrise|amber/.test(t)) add({ temp: 28, vibrance: 12, highlights: -10 });
+  if (/cool|cold|blue|icy/.test(t)) add({ temp: -28 });
+  if (/night|evening|dusk|blue hour/.test(t)) add({ exposure: -25, temp: -15, highlights: -15, vignette: 20 });
+  if (/bright|airy|light and|daylight|sunny/.test(t)) add({ exposure: 20, shadows: 22 });
+  if (/dark|moody|dramatic|cinematic/.test(t)) add({ exposure: -10, contrast: 22, blacks: -18, vignette: 28 });
+  if (/contrast|punchy|crisp|sharp/.test(t)) add({ contrast: 22, clarity: 18 });
+  if (/soft|matte|faded|gentle/.test(t)) add({ contrast: -18, blacks: 18, highlights: -12 });
+  if (/vivid|saturated|colou?rful|rich/.test(t)) add({ saturation: 22, vibrance: 18 });
+  if (/muted|desaturat|natural|neutral|calm/.test(t)) add({ saturation: -20, vibrance: -5 });
+  if (/green|lush|garden|plant/.test(t)) add({ tint: -10, vibrance: 10 });
+  if (/magenta|pink|rose/.test(t)) add({ tint: 15 });
+  if (/detail|clarity|texture/.test(t)) add({ clarity: 28 });
+  if (/vignette/.test(t)) add({ vignette: 35 });
+  if (/shadow/.test(t) && /lift|open|soft/.test(t)) add({ shadows: 25 });
+  if (/highlight/.test(t) && /recover|tame|soft/.test(t)) add({ highlights: -30 });
+  for (const k of RAW_KEYS) a[k] = clamp(Math.round(a[k]), -100, 100);
+  return hit ? a : null;
+}
+async function applyRaw(src, a, maxSide) {
+  const im = await loadImg(src); const r = maxSide ? Math.min(1, maxSide / Math.max(im.width, im.height)) : 1;
+  const w = Math.round(im.width * r), h = Math.round(im.height * r);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h);
+  const id = x.getImageData(0, 0, w, h), d = id.data;
+  let blur = null;
+  if (a.clarity) { const bw = Math.max(8, Math.round(w / 24)), bh = Math.max(8, Math.round(h / 24)); const sc = document.createElement('canvas'); sc.width = bw; sc.height = bh; const sx = sc.getContext('2d'); sx.drawImage(c, 0, 0, bw, bh); const bc = document.createElement('canvas'); bc.width = w; bc.height = h; const bx = bc.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(sc, 0, 0, w, h); blur = bx.getImageData(0, 0, w, h).data; }
+  const ev = Math.pow(2, a.exposure / 50), con = 1 + a.contrast / 100, sat = 1 + a.saturation / 100, vib = a.vibrance / 100;
+  const tr = a.temp / 100 * 0.12, tg = a.tint / 100 * 0.08, hi = a.highlights / 100 * 0.35, sh = a.shadows / 100 * 0.35, wh = a.whites / 100 * 0.18, bl = a.blacks / 100 * 0.18, cl = a.clarity / 100 * 0.6, vg = a.vignette / 100 * 0.6;
+  const cx = w / 2, cy = h / 2, md = Math.hypot(cx, cy);
+  const ss = (e0, e1, v) => { const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+  for (let y = 0, i = 0; y < h; y++) for (let xx = 0; xx < w; xx++, i += 4) {
+    let R = d[i] / 255, G = d[i + 1] / 255, B = d[i + 2] / 255;
+    R *= ev; G *= ev; B *= ev;
+    R += tr + tg * 0.5; B -= tr - tg * 0.5; G -= tg;
+    let L = 0.2126 * R + 0.7152 * G + 0.0722 * B;
+    const dl = hi * ss(0.5, 1, L) + sh * (1 - ss(0, 0.5, L)) + wh * L * L + bl * (1 - L) * (1 - L);
+    R += dl; G += dl; B += dl;
+    if (blur) { const bL = (0.2126 * blur[i] + 0.7152 * blur[i + 1] + 0.0722 * blur[i + 2]) / 255; const k = cl * (L - bL); R += k; G += k; B += k; }
+    R = (R - 0.5) * con + 0.5; G = (G - 0.5) * con + 0.5; B = (B - 0.5) * con + 0.5;
+    L = 0.2126 * R + 0.7152 * G + 0.0722 * B;
+    const mx = Math.max(R, G, B), mn = Math.min(R, G, B), cs = mx - mn; const f = sat * (1 + vib * (1 - Math.min(1, cs * 1.5)));
+    R = L + (R - L) * f; G = L + (G - L) * f; B = L + (B - L) * f;
+    if (vg) { const dd = Math.hypot(xx - cx, y - cy) / md; const m = 1 - vg * dd * dd; R *= m; G *= m; B *= m; }
+    d[i] = R * 255; d[i + 1] = G * 255; d[i + 2] = B * 255;
+  }
+  x.putImageData(id, 0, 0); return c.toDataURL('image/jpeg', 0.92);
+}
+async function editLivePreview(n) { // fast low-res preview while dragging a slider
+  const imgs = [...new Set(inputsList(n, 'image').flatMap(s => imagesOf(s)))]; const base = n.results[0] && n.data.aiRepaint ? null : imgSrc(imgs[0]);
+  const img = world.querySelector(`.node[data-id="${n.id}"] .preview img`); if (!base) return;
+  const u = await applyRaw(base, adjOf(n), 700);
+  let el = img; if (!el) { const pv = world.querySelector(`.node[data-id="${n.id}"] .preview`); if (!pv) return; pv.textContent = ''; el = h('img', { alt: 'Preview' }); pv.append(el); }
+  el.src = u;
+}
+
+function rawUI(n, compact) {
+  const a = adjOf(n); let liveT;
+  const live = () => { clearTimeout(liveT); liveT = setTimeout(() => editLivePreview(n), 60); };
+  const fin = () => { scheduleSave(); runNode(n.id, false); };
+  const setAll = adj => { commit(); n.data.adj = adj; n.ver++; renderNodes(); renderPanel(true); fin(); };
+  const small = compact ? 'font-size:11px' : 'font-size:12.5px';
+  const out = [];
+  out.push(h('div', { class: 'row rawpresets', style: 'display:flex;gap:5px;flex-wrap:wrap' }, ...Object.keys(RAW_PRESETS).map(k => h('button', { class: 'chip nodrag', style: compact ? 'height:24px;font-size:11px;padding:0 8px' : '', onclick: () => setAll({ ...RAW_PRESETS[k] }) }, k)),
+    h('button', { class: 'chip nodrag', style: compact ? 'height:24px;font-size:11px;padding:0 8px' : '', onclick: () => setAll({}) }, 'Reset')));
+  RAW.forEach(([gname, keys]) => {
+    out.push(h('div', { class: 'label', style: compact ? 'font-size:10px;margin-top:2px' : '' }, 'Camera Raw · ' + gname));
+    keys.forEach(([k, label]) => {
+      const val = h('span', { class: 'rawval', 'data-raw': k, 'data-nid': n.id, style: 'font-variant-numeric:tabular-nums;width:34px;text-align:right;' + small }, (a[k] > 0 ? '+' : '') + a[k]);
+      const rng = h('input', { type: 'range', class: 'nodrag rawrng', id: compact ? null : 'raw-' + k, 'data-raw': k, 'data-nid': n.id, min: -100, max: 100, step: 1, value: a[k], style: 'flex:1;min-width:0;accent-color:var(--acc)', title: 'Double-click to reset',
+        onpointerdown: e => { e.stopPropagation(); commit(); },
+        oninput: e => { const v = +e.target.value; n.data.adj = { ...adjOf(n), [k]: v }; $$(`[data-raw="${k}"][data-nid="${n.id}"]`).forEach(o => { if (o.tagName === 'INPUT') { if (o !== e.target) o.value = v; } else o.textContent = (v > 0 ? '+' : '') + v; }); live(); },
+        onchange: fin, onwheel: e => e.stopPropagation(),
+        ondblclick: e => { commit(); n.data.adj = { ...adjOf(n), [k]: 0 }; $$(`[data-raw="${k}"][data-nid="${n.id}"]`).forEach(o => { if (o.tagName === 'INPUT') o.value = 0; else o.textContent = '0'; }); fin(); } });
+      out.push(h('div', { class: 'xrow', style: 'flex-wrap:nowrap;gap:8px;' + (compact ? 'height:20px' : '') }, h('span', { style: 'width:' + (compact ? 70 : 84) + 'px;flex:none;' + small }, label), rng, val));
+    });
+  });
+  return out;
+}
+
+/* Real provider: Google Gemini API (Nano Banana models). Key stays in this browser only. */
+const Keys = { get gemini() { return ls.get('apsect-key-gemini') || ''; }, set gemini(v) { v ? ls.set('apsect-key-gemini', v) : (() => { try { localStorage.removeItem('apsect-key-gemini'); } catch (e) {} })(); } };
+const GEM_AR = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9'];
+const nearestAR = (w, h) => GEM_AR.reduce((b, a) => { const [x, y] = a.split(':').map(Number); return Math.abs(Math.log(x / y) - Math.log(w / h)) < Math.abs(Math.log(b[0] / b[1]) - Math.log(w / h)) ? [x, y, a] : b; }, [1, 1, '1:1'])[2];
+async function gemCall(md, parts, aspect, res) {
+  const key = Keys.gemini; if (!key) throw new Error('Add your Gemini API key in Settings first.');
+  const [aw, ah] = aspect.split(':').map(Number);
+  const body = { contents: [{ role: 'user', parts }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: nearestAR(aw, ah), imageSize: RES[res] >= 4096 ? '4K' : '2K' } } };
+  let r;
+  try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${md.apiModel}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) }); }
+  catch (e) { throw new Error('Could not reach Google. The shared Claude page blocks outside connections, so open the APSECT STUDIO+ app file in Chrome or Edge to use your key.'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('Google said: ' + ((j.error && j.error.message) || r.status) + (r.status === 400 || r.status === 403 ? ' (check the API key and that billing is on for image models)' : ''));
+  const ps = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+  const img = ps.find(q => q.inlineData || q.inline_data); const d = img && (img.inlineData || img.inline_data);
+  if (!d) throw new Error('Google returned no image' + (ps.find(q => q.text) ? ': ' + ps.find(q => q.text).text.slice(0, 160) : '. Try rewording the prompt.'));
+  return `data:${d.mimeType || d.mime_type || 'image/png'};base64,${d.data}`;
+}
+const imgPart = u => { const [h0, b64] = u.split(','); return { inline_data: { mime_type: (h0.match(/data:([^;]+)/) || [])[1] || 'image/jpeg', data: b64 } }; };
+const GeminiService = {
+  async generate({ prompt, refs, hasOriginal, origCount = 1, aspect, count, md, res, onProgress }) {
+    let done = 0; onProgress?.(0.05);
+    const text = 'Create a hyper-realistic, professional architectural visualization photograph. ' + (hasOriginal ? 'The first attached image is the ORIGINAL model render: keep its building, geometry, camera and composition exactly, and turn it into a finished photoreal post-production image. ' + (origCount > 1 ? `Attached images 2 to ${origCount} are more ORIGINAL renders of the same model from other views: use them to get the geometry, materials and details right, but keep the camera of the first image. ` : '') + (refs.length > origCount ? 'The other images are references for mood, light, materials, people or location. ' : '') : refs.length ? 'Use the attached images as references for the building, mood, materials, character or location. ' : '') + prompt;
+    const one = () => gemCall(md, [{ text }, ...refs.map(imgPart)], aspect, res).then(u => { done++; onProgress?.(0.05 + 0.9 * done / count); return u; });
+    return Promise.all(Array.from({ length: count }, one));
+  },
+  async edit({ image, extra = [], instruction, md, res, onProgress }) {
+    onProgress?.(0.1); const im = await loadImg(image);
+    const u = await gemCall(md, [{ text: 'Edit the first attached architectural image, keep everything else the same and photoreal' + (extra.length ? ' (the other images are references)' : '') + ': ' + instruction }, imgPart(image), ...extra.map(imgPart)], `${im.width}:${im.height}`, res);
+    onProgress?.(1); return u;
+  },
+};
+const service = md => (md && md.api === 'gemini' && Keys.gemini) ? GeminiService : MockService;
+/* Detail shots: different camera views of parts of the SAME main image */
+const SHOTS = [
+  { title: 'Main entrance', camera: 'eye level, 50mm, slightly low angle', focus: 'the main entrance, door and canopy', region: [0.36, 0.42, 0.32] },
+  { title: 'Facade material', camera: '85mm close-up, raking side light', focus: 'the facade cladding texture, joints and edges', region: [0.12, 0.18, 0.28] },
+  { title: 'Window & reflection', camera: '70mm, straight on', focus: 'one window bay with glass reflections and frame detail', region: [0.6, 0.2, 0.26] },
+  { title: 'Planting & landscape', camera: 'low angle 35mm through foreground leaves', focus: 'the planting, trees and landscape at the base of the building', region: [0.04, 0.58, 0.36] },
+  { title: 'Balcony / terrace', camera: '50mm from slightly below', focus: 'a balcony or terrace edge with railing and furniture', region: [0.55, 0.34, 0.3] },
+  { title: 'Roofline & sky', camera: '35mm looking up', focus: 'the roofline, parapet and sky', region: [0.3, 0.03, 0.4] },
+  { title: 'People & street life', camera: 'eye level 35mm, candid', focus: 'people walking at street level in front of the building', region: [0.38, 0.62, 0.34] },
+  { title: 'Interior glimpse', camera: '50mm through the glazing', focus: 'a warm interior seen through a window', region: [0.66, 0.4, 0.24] },
+  { title: 'Corner junction', camera: '85mm, three-quarter view', focus: 'the building corner where two facades meet', region: [0.76, 0.14, 0.24] },
+  { title: 'Lighting fixture', camera: '100mm macro-like', focus: 'an exterior light fixture and the glow on the wall', region: [0.2, 0.38, 0.2] },
+  { title: 'Paving & steps', camera: 'low 24mm near the ground', focus: 'the ground paving, steps and edges', region: [0.28, 0.74, 0.32] },
+  { title: 'Wide context', camera: '24mm wide from further back', focus: 'the building in its surroundings', region: [0.0, 0.0, 0.7] },
+];
+function localShots(count) { return Array.from({ length: count }, (_, i) => { const b = SHOTS[i % SHOTS.length]; const k = Math.floor(i / SHOTS.length); return { ...b, title: b.title + (k ? ' ' + (k + 1) : ''), region: k ? [clamp(b.region[0] + 0.07 * k, 0, 0.8), clamp(b.region[1] + 0.05 * k, 0, 0.8), b.region[2]] : b.region }; }); }
+async function planShots(image, count) {
+  if (!Keys.gemini) return { shots: localShots(count), smart: false };
+  const prompt = `You are an architectural photographer. Look at this main architectural image and plan ${count} DETAIL SHOTS of it. Every shot must stay inside this same scene (same building, materials, light, time of day) but be a DIFFERENT camera view: a different part, angle, lens or distance. Return JSON: an array of ${count} objects with keys "title" (2-4 words), "camera" (lens, height, angle), "focus" (what is in frame), "region" ([x, y, size] as fractions 0-1 of the main image where that part is). No two shots may show the same part.`;
+  let r;
+  try { r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': Keys.gemini }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }, imgPart(image)] }], generationConfig: { responseMimeType: 'application/json' } }) }); }
+  catch (e) { return { shots: localShots(count), smart: false, note: 'Could not reach Google from here, so a standard shot list was used.' }; }
+  try { const j = await r.json(); const txt = j.candidates[0].content.parts.map(q => q.text || '').join(''); const arr = JSON.parse(txt);
+    if (!Array.isArray(arr) || !arr.length) throw 0;
+    return { shots: Array.from({ length: count }, (_, i) => { const a = arr[i % arr.length] || {}; const b = localShots(count)[i]; const rg = Array.isArray(a.region) && a.region.length >= 3 ? a.region.map(Number) : b.region; return { title: String(a.title || b.title).slice(0, 40), camera: String(a.camera || b.camera).slice(0, 120), focus: String(a.focus || b.focus).slice(0, 200), region: [clamp(rg[0], 0, 0.95), clamp(rg[1], 0, 0.95), clamp(rg[2] || 0.3, 0.08, 1)] }; }), smart: true };
+  } catch (e) { return { shots: localShots(count), smart: false, note: 'The AI shot plan could not be read, so a standard shot list was used.' }; }
+}
+async function cropShot(src, region, aspect, seed) { // offline detail shot: zoom into the region of the same image
+  const im = await loadImg(src); const [aw, ah] = aspect.split(':').map(Number); const R = rng(seed * 7919 + 1);
+  const jx = seed ? (R() - 0.5) * 0.08 : 0, jy = seed ? (R() - 0.5) * 0.08 : 0;
+  let cw = im.width * clamp(region[2] * (seed ? 0.9 + R() * 0.2 : 1), 0.06, 1), ch = cw * ah / aw; if (ch > im.height) { ch = im.height; cw = ch * aw / ah; }
+  const cx = clamp((region[0] + jx) * im.width, 0, im.width - cw), cy = clamp((region[1] + jy) * im.height, 0, im.height - ch);
+  const L = 1280, W = aw >= ah ? L : Math.round(L * aw / ah), H = Math.round(W * ah / aw);
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, cx, cy, cw, ch, 0, 0, W, H);
+  return applyRaw(c.toDataURL('image/jpeg', 0.95), Object.assign(Object.fromEntries(RAW_KEYS.map(k => [k, 0])), { clarity: 30, contrast: 6, vibrance: 8, vignette: 12 }));
+}
+function shotPrompt(n) { return `This image is the MAIN architectural image. Create a hyper-realistic DETAIL SHOT taken in this exact same scene: same building, same materials and colors, same lighting and time of day, same style. It must look like another photo from the same shoot, zoomed in on one part, not a new design. Camera: ${n.data.camera || 'closer, 85mm'}. In frame: ${n.data.focus || 'one interesting part of the building'}. Variation ${n.data.seed + 1}.`; }
+const isReal = md => service(md) !== MockService;
+
+/* ================= node definitions ================= */
+const DEFS = {
+  prompt:   { title: 'Prompt', icon: 'lines', w: 290, ins: [{ id: 'original', t: 'image', label: 'Original image', multi: true }], out: { id: 'text', t: 'text', label: 'Text' }, desc: 'Write what you want to see' },
+  upload:   { title: 'Image Upload', icon: 'upload', w: 260, ins: [{ id: 'images', t: 'image', label: 'More images', multi: true }], out: { id: 'image', t: 'image', label: 'Image' }, desc: 'Model render, reference, character, location' },
+  generate: { title: 'Image Generate', icon: 'wand', w: 320, ins: [{ id: 'in', t: 'any', label: 'Input', multi: true }], out: { id: 'image', t: 'image', label: 'Image' }, desc: 'Original image + prompt + references into new images' },
+  edit:     { title: 'Image Edit', icon: 'brush', w: 330, ins: [{ id: 'image', t: 'image', label: 'Image', multi: true }, { id: 'instr', t: 'text', label: 'Color prompt', multi: true }], out: { id: 'image', t: 'image', label: 'Image' }, desc: 'Camera Raw color correction, from sliders or a prompt' },
+  plan:     { title: 'Detail Plan', icon: 'grid', w: 300, ins: [{ id: 'image', t: 'image', label: 'Main image', multi: true }], out: { id: 'image', t: 'image', label: 'All detail shots' }, desc: 'Choose 3, 6, 9 or more detail shots of a main image' },
+  detail:   { title: 'Detail Shot (DS)', icon: 'zin', w: 290, ins: [{ id: 'image', t: 'image', label: 'Main image', multi: true }], desc: 'Zoom into one part of the main image as a new camera shot' },
+  text: { anno: true }, sticky: { anno: true }, shape: { anno: true }, arrow: { anno: true }, comment: { anno: true },
+};
+const WORK = ['prompt', 'upload', 'generate', 'edit', 'plan', 'detail'];
+const MAX_REFS = 14;
+function refCount(n) { // references shown on a Generate node: setting, but never fewer than the highest one wired
+  const wired = S.doc ? S.doc.edges.filter(e => e.to === n.id && /^ref\d+$/.test(e.port)).map(e => +e.port.slice(3)) : [];
+  return clamp(Math.max(n.data.refs || 3, ...wired, 1), 1, MAX_REFS);
+}
+const MAX_ORIGS = 6;
+const isOrig = id => /^original\d*$/.test(id);
+function origCount(n) { // Original image inputs on a Generate node
+  const wired = S.doc ? S.doc.edges.filter(e => e.to === n.id && /^original\d+$/.test(e.port)).map(e => +e.port.slice(8)) : [];
+  return clamp(Math.max(n.data.origs || 1, ...wired, 1), 1, MAX_ORIGS);
+}
+function insOf(n) {
+  const base = DEFS[n.type].ins || [];
+  if (n.type !== 'prompt') return base;
+  const extra = Array.from({ length: origCount(n) - 1 }, (_, i) => ({ id: 'original' + (i + 2), t: 'image', label: 'Original image ' + (i + 2), multi: true }));
+  return [...base, ...extra, ...Array.from({ length: refCount(n) }, (_, i) => ({ id: 'ref' + (i + 1), t: 'image', label: 'Reference ' + (i + 1), multi: true }))];
+}
+const textsOf = list => list.map(outputOf).filter(Boolean).join('\n');
+const ROLES = ['Model render (SketchUp)', 'Reference / mood', 'Character', 'Product', 'Location', 'Material'];
+function newNode(type, x, y, data = {}) {
+  const base = { id: uid(), type, x: Math.round(x), y: Math.round(y), ver: 1, status: 'idle', error: '', progress: 0, results: [], sel: 0 };
+  const d = {
+    prompt: { title: 'Prompt', text: '' },
+    upload: { title: 'Image Upload', asset: null, role: ROLES[1] },
+    generate: { title: 'Image Generate', aspect: '16:9', count: 2, prompt: '', model: DEFAULT_MODEL, res: '4K', format: 'jpg' },
+    plan: { title: 'Detail Plan', count: 3, aspect: '4:5', model: DEFAULT_MODEL, res: '4K', format: 'jpg' },
+    detail: { title: 'Detail Shot', shot: '', camera: '', focus: '', region: null, seed: 0, aspect: '4:5', model: DEFAULT_MODEL, res: '4K', format: 'jpg' },
+    edit: { title: 'Image Edit', instruction: '', model: DEFAULT_MODEL, res: '4K', format: 'jpg', adj: {}, aiRepaint: false },
+    text: { text: 'Text' }, sticky: { text: '' , w: 200, h: 160 }, shape: { w: 240, h: 160 }, comment: { text: '' }, arrow: {},
+  }[type];
+  return Object.assign(base, { data: Object.assign({}, d, data) });
+}
+
+/* ================= app state ================= */
+const S = { meta: [], doc: null, tool: 'select', sel: new Set(), selEdge: null, undo: [], redo: [], minimap: false, space: false, panel: null, tab: 'all' };
+const nodeById = id => S.doc.nodes.find(n => n.id === id);
+async function loadIndex() { S.meta = (await Store.get('index')) || []; S.myTpl = (await Store.get('templates')) || []; }
+async function saveIndex() { await Store.set('index', S.meta); }
+
+/* ---------- templates ---------- */
+const TEMPLATES = [
+  { id: 'product', name: 'Product ad', flow: ['Reference photo', 'Model photo (SketchUp)', 'Post production'], desc: 'Turn a SketchUp render into a finished image in the mood of a reference photo.',
+    build(sample) {
+      const mod = newNode('upload', 0, 0, { title: 'Model photo (SketchUp)', role: ROLES[0] });
+      const ref = newNode('upload', 0, 360, { title: 'Reference photo', role: ROLES[1] });
+      const pr = newNode('prompt', 420, 160, { title: 'Post-production prompt', text: 'Photorealistic post-production of this SketchUp model in the mood of the reference photo: warm golden-hour light, soft long shadows, lush planting, a few people for scale, 35mm lens, high detail.' });
+      const gen = newNode('generate', 860, 120, { title: 'Post production', aspect: '16:9', count: 2 });
+      const ed = newNode('edit', 1300, 160, { title: 'Evening version', instruction: 'Change to evening with warm interior lights glowing' });
+      const assets = {};
+      if (sample) { const a = uid(), b = uid(); assets[a] = sampleData(paintReference, 1200, 800, 11, 'sunset'); assets[b] = sampleData(paintModel, 1200, 800, 5); ref.data.asset = a; mod.data.asset = b; ref.status = mod.status = 'done'; pr.status = 'done'; }
+      return { nodes: [ref, mod, pr, gen, ed], assets, edges: [E(mod, pr, 'original'), E(ref, pr, 'ref1'), E(pr, gen, 'in'), E(gen, ed, 'image')] };
+    } },
+  { id: 'character', name: 'Consistent character', flow: ['Character + location', '3 scene prompts', '3 scenes'], desc: 'One character and one location wired into three scenes so they stay the same.',
+    build() {
+      const ch = newNode('upload', 0, 300, { title: 'Character', role: ROLES[2] });
+      const lo = newNode('upload', 0, 660, { title: 'Location', role: ROLES[4] });
+      const scenes = ['walking up to the entrance in morning light', 'sitting in the lobby reading, soft daylight', 'on the rooftop terrace at sunset'];
+      const nodes = [ch, lo], edges = [];
+      scenes.forEach((s, i) => { const p = newNode('prompt', 380, i * 520 + 60, { title: 'Scene ' + (i + 1) + ' prompt', text: 'The same character ' + s + ', same building, cinematic architectural photo.' }); const g = newNode('generate', 780, i * 520, { title: 'Scene ' + (i + 1), aspect: '16:9', count: 1 }); nodes.push(p, g); edges.push(E(p, g, 'in'), E(lo, p, 'original'), E(ch, p, 'ref1')); });
+      return { nodes, edges, assets: {} };
+    } },
+];
+function E(a, b, port) { return { id: uid(), from: a.id, to: b.id, port }; }
+/* ---------- your own templates (saved layouts) ---------- */
+function savedTemplate(t) { // turn stored layout into something createCanvas can build
+  return { ...t, mine: true, build() {
+    const map = {}; const nodes = structuredClone(t.nodes).map(n => { const id = uid(); map[n.id] = id; return Object.assign(n, { id, ver: 1 }); });
+    const edges = t.edges.filter(e => map[e.from] && map[e.to]).map(e => ({ id: uid(), from: map[e.from], to: map[e.to], port: e.port }));
+    return { nodes, edges, assets: structuredClone(t.assets || {}) };
+  } };
+}
+function saveTemplateModal(doc, thumb) {
+  const name = h('input', { class: 'field', id: 'tpl-name', value: doc.name.replace(/\s*\(example\)$/, '') + ' template' });
+  const desc = h('input', { class: 'field', id: 'tpl-desc', placeholder: 'What is this layout for? (optional)' });
+  const ups = doc.nodes.filter(n => n.type === 'upload' && n.data.asset).length;
+  let keep = false;
+  const keepBtn = h('button', { class: 'opt', style: 'text-align:left;background:none;width:100%', onclick: () => { keep = !keep; keepBtn.classList.toggle('on', keep); keepBtn.querySelector('.ck').innerHTML = keep ? ic('check') : ''; } },
+    h('span', { class: 'ck', style: 'width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);display:grid;place-items:center;flex:none;color:var(--acc)' }),
+    h('div', null, h('b', null, `Keep the ${ups} uploaded image${ups === 1 ? '' : 's'}`), h('small', null, 'Turn on if every new canvas should start with the same photos, for example your studio’s standard references.')));
+  const save = async () => {
+    const nm = name.value.trim(); if (!nm) { name.focus(); return; }
+    const nodes = structuredClone(doc.nodes).map(n => { n.status = 'idle'; n.error = ''; n.progress = 0; n.results = []; n.sel = 0; if (n.type === 'upload' && !keep) n.data.asset = null; if (n.type === 'prompt' && n.data.text.trim()) n.status = 'done'; if (n.type === 'upload' && n.data.asset) n.status = 'done'; return n; });
+    const assets = {}; if (keep) nodes.forEach(n => { if (n.type === 'upload' && n.data.asset) assets[n.data.asset] = doc.assets[n.data.asset]; });
+    const flow = nodes.filter(n => WORK.includes(n.type)).sort((a, b) => a.x - b.x || a.y - b.y).map(n => n.data.title);
+    const t = { id: uid(), name: nm, desc: desc.value.trim() || `${nodes.filter(n => WORK.includes(n.type)).length} nodes, ${doc.edges.length} wires`, flow: [...new Set(flow)].slice(0, 4), created: Date.now(), nodes, edges: structuredClone(doc.edges), assets, thumb: thumb || null };
+    S.myTpl = [t, ...(S.myTpl || [])]; const ok = await Store.set('templates', S.myTpl);
+    bg.remove(); toast(ok ? `Saved “${nm}” to Templates` : 'Saved for now, but this browser view blocks lasting storage');
+  };
+  name.addEventListener('keydown', e => { if (e.key === 'Enter') save(); });
+  const bg = h('div', { class: 'modal-bg', onclick: e => { if (e.target === bg) bg.remove(); } }, h('div', { class: 'modal', role: 'dialog', 'aria-label': 'Save as template' },
+    h('h3', null, 'Save as template'),
+    h('p', null, 'Saves the nodes, wires, prompts and settings of this canvas. Generated results are left out, so every new canvas starts clean. Find it under Home → Templates.'),
+    h('div', { class: 'label' }, 'Template name'), name, desc, ups ? keepBtn : null,
+    h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: () => bg.remove() }, 'Cancel'), h('button', { class: 'btn primary', onclick: save, html: ic('tpl') + 'Save template' }))));
+  document.body.append(bg); name.focus(); name.select();
+}
+function tplMenu(anchor, t) {
+  closeMenus(); const r = anchor.getBoundingClientRect();
+  const menu = h('div', { class: 'menu', style: `position:fixed;left:${Math.min(r.left, innerWidth - 216)}px;top:${r.bottom + 4}px` },
+    h('button', { onclick: () => { closeMenus(); const inp = h('input', { class: 'field', id: 'tpl-rename', value: t.name }); const done = async () => { const v = inp.value.trim(); if (!v) return; t.name = v; await Store.set('templates', S.myTpl); bg.remove(); renderHome(); }; inp.addEventListener('keydown', e => { if (e.key === 'Enter') done(); }); const bg = h('div', { class: 'modal-bg', onclick: e => { if (e.target === bg) bg.remove(); } }, h('div', { class: 'modal', role: 'dialog' }, h('h3', null, 'Rename template'), inp, h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: () => bg.remove() }, 'Cancel'), h('button', { class: 'btn primary', onclick: done }, 'Save')))); document.body.append(bg); inp.focus(); inp.select(); } }, 'Rename'),
+    h('hr'),
+    h('button', { class: 'danger', onclick: () => { closeMenus(); confirmModal('Delete template “' + t.name + '”?', 'Canvases you already made from it stay as they are.', 'Delete', async () => { S.myTpl = S.myTpl.filter(x => x.id !== t.id); await Store.set('templates', S.myTpl); renderHome(); toast('Template deleted'); }); } }, 'Delete'));
+  document.body.append(menu);
+}
+function makeDoc(name, tpl, sample) {
+  const base = tpl ? tpl.build(sample) : { nodes: [], edges: [], assets: {} };
+  return { id: uid(), name, created: Date.now(), updated: Date.now(), view: null, ...base };
+}
+
+async function createCanvas(tpl, name) {
+  const doc = makeDoc(name || (tpl ? tpl.name : 'Untitled canvas'), tpl);
+  await Store.set('canvas:' + doc.id, doc);
+  S.meta.unshift({ id: doc.id, name: doc.name, updated: doc.updated, thumb: null }); await saveIndex();
+  location.hash = 'c-' + doc.id;
+}
+
+/* ================= HOME ================= */
+function renderHome() {
+  const root = $('#home'); root.textContent = '';
+  const themeBtn = h('button', { class: 'ibtn', title: 'Switch theme', 'aria-label': 'Switch theme', html: ic(isDark() ? 'sun' : 'moon'), onclick: () => { toggleTheme(); renderHome(); } });
+  const hero = h('section', { class: 'hero', 'aria-label': 'APSECT STUDIO+' });
+  const cards = [
+    { l: 'SketchUp model', f: c => paintModel(c, 5), cls: 'c0' },
+    { l: 'Reference photo', f: c => paintReference(c, 11, 'sunset'), cls: 'c1' },
+    { l: 'Post production', f: c => { paintReference(c, 21, 'sunset'); }, cls: 'c2' },
+    { l: 'Evening edit', f: c => paintReference(c, 4, 'night'), cls: 'c3' },
+    { l: 'Daylight variation', f: c => paintReference(c, 9, 'day'), cls: 'c4' },
+  ];
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'links');
+  hero.append(svg);
+  const els = cards.map((cd, i) => {
+    const c = h('canvas', { width: 300, height: 190 }); cd.f(c);
+    if (i >= 2) { const x = c.getContext('2d'); if (i === 2) { const m = Object.assign(document.createElement('canvas'), { width: 300, height: 190 }); paintModel(m, 5); x.globalCompositeOperation = 'soft-light'; x.globalAlpha = .6; x.drawImage(m, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; } vignette(x, 300, 190, .35); }
+    const el = h('div', { class: 'fcard ' + cd.cls, style: `animation-delay:${-i * 1.3}s` }, c, h('span', null, cd.l));
+    hero.append(el); return el;
+  });
+  hero.append(h('div', { class: 'hero-title' }, h('div', null, h('h1', null, 'APSECT', h('br'), 'STUDIO', h('em', null, '+')), h('p', null, 'Wire a SketchUp render and your reference photos into a node canvas, then render finished post-production images.'))));
+  const links = [[0, 2], [1, 2], [2, 3], [2, 4]];
+  function drawLinks() {
+    const hr = hero.getBoundingClientRect(); svg.textContent = '';
+    links.forEach(([a, b]) => {
+      const A = els[a].getBoundingClientRect(), B = els[b].getBoundingClientRect();
+      if (!A.width || !B.width) return;
+      const x1 = A.right - hr.left, y1 = A.top + A.height / 2 - hr.top, x2 = B.left - hr.left, y2 = B.top + B.height / 2 - hr.top;
+      const dx = Math.max(60, Math.abs(x2 - x1) * 0.45);
+      const p = document.createElementNS(svg.namespaceURI, 'path'); p.setAttribute('d', `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`); svg.append(p);
+      [[x1, y1], [x2, y2]].forEach(([cx, cy]) => { const c = document.createElementNS(svg.namespaceURI, 'circle'); c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', 4); svg.append(c); });
+    });
+  }
+  const tabs = h('div', { class: 'tabs', role: 'tablist' },
+    h('button', { class: 'tab' + (S.tab === 'all' ? ' on' : ''), role: 'tab', onclick: () => { S.tab = 'all'; renderHome(); } }, 'All Canvases'),
+    h('button', { class: 'tab' + (S.tab === 'tpl' ? ' on' : ''), role: 'tab', onclick: () => { S.tab = 'tpl'; renderHome(); } }, 'Templates (Quick Start)'));
+  const grid = h('div', { class: 'grid' });
+  if (S.tab === 'all') {
+    grid.append(h('button', { class: 'pcard new', onclick: () => createCanvas(null) }, h('div', { class: 'plus', html: ic('plus') }), 'Create new canvas'));
+    [...S.meta].sort((a, b) => b.updated - a.updated).forEach(m => {
+      const thumb = h('div', { class: 'thumb' }, m.thumb ? h('img', { src: m.thumb, alt: '' }) : h('div', { class: 'muted', html: ic('img') }));
+      const more = h('button', { class: 'ibtn', 'aria-label': 'Canvas options', html: ic('dots'), onclick: e => { e.stopPropagation(); cardMenu(e.currentTarget, m); } });
+      grid.append(h('div', { class: 'pcard', tabindex: 0, role: 'button', onclick: () => location.hash = 'c-' + m.id, onkeydown: e => { if (e.key === 'Enter') location.hash = 'c-' + m.id; } },
+        thumb, h('div', { class: 'meta' }, h('div', null, h('b', null, m.name), h('small', null, 'Last edited ' + ago(m.updated))), more)));
+    });
+  } else {
+    const head = txt => h('div', { class: 'label', style: 'grid-column:1/-1;margin-top:6px' }, txt);
+    const mine = (S.myTpl || []);
+    grid.append(head('My templates'));
+    if (!mine.length) grid.append(h('p', { class: 'empty-note', style: 'grid-column:1/-1;margin:0' }, 'Open any canvas and press “Save as template” in the top bar to keep its layout here.'));
+    mine.forEach(t0 => { const t = savedTemplate(t0);
+      grid.append(h('div', { class: 'pcard', tabindex: 0, role: 'button', onclick: () => createCanvas(t), onkeydown: e => { if (e.key === 'Enter') createCanvas(t); } },
+        h('div', { class: 'thumb' }, t.thumb ? h('img', { src: t.thumb, alt: '' }) : h('div', { class: 'muted', html: ic('tpl') })),
+        h('div', { class: 'meta' }, h('div', null, h('b', null, t.name), h('small', null, t.desc)), h('button', { class: 'ibtn', 'aria-label': 'Template options', html: ic('dots'), onclick: e => { e.stopPropagation(); tplMenu(e.currentTarget, t0); } })),
+        t.flow && t.flow.length ? h('div', { class: 'tpl-flow' }, ...t.flow.flatMap((f, i) => i ? ['→', h('i', null, f)] : [h('i', null, f)])) : null)); });
+    grid.append(head('Quick start'));
+    TEMPLATES.forEach(t => grid.append(h('button', { class: 'pcard', onclick: () => createCanvas(t) },
+      h('div', { class: 'thumb' }, tplThumb(t)),
+      h('div', { class: 'meta' }, h('div', null, h('b', null, t.name), h('small', null, t.desc))),
+      h('div', { class: 'tpl-flow' }, ...t.flow.flatMap((f, i) => i ? ['→', h('i', null, f)] : [h('i', null, f)])))));
+  }
+  const saveNote = Store.ok ? null : h('p', { class: 'empty-note' }, 'This browser view blocks saving, so canvases will be lost when you close it.');
+  root.append(h('div', { class: 'home-in' },
+    h('header', { class: 'home-top' }, h('div', { class: 'brand' }, h('div', { class: 'mark', html: ic('logo') }), 'APSECT STUDIO+'), themeBtn),
+    hero, tabs, saveNote, grid));
+  requestAnimationFrame(drawLinks); window.onresize = () => { if (!$('#home').hidden) drawLinks(); };
+}
+function tplThumb(t) {
+  const c = h('canvas', { width: 480, height: 300, style: 'width:100%;height:100%;display:block' });
+  if (t.id === 'product') { paintModel(c, 8); const x = c.getContext('2d'); x.globalAlpha = .55; x.globalCompositeOperation = 'soft-light'; const g = x.createLinearGradient(0, 0, 480, 300); g.addColorStop(0, '#ff9a3c'); g.addColorStop(1, '#3a2a6b'); x.fillStyle = g; x.fillRect(0, 0, 480, 300); }
+  else paintReference(c, 33, 'day');
+  return c;
+}
+function cardMenu(anchor, m) {
+  closeMenus(); const r = anchor.getBoundingClientRect();
+  const menu = h('div', { class: 'menu', style: `position:fixed;left:${Math.min(r.left, innerWidth - 216)}px;top:${r.bottom + 4}px` },
+    h('button', { onclick: () => { closeMenus(); renameModal(m); } }, 'Rename'),
+    h('button', { onclick: async () => { closeMenus(); const d = await Store.get('canvas:' + m.id); if (d) saveTemplateModal(d, m.thumb); } }, 'Save as template'),
+    h('button', { onclick: async () => { closeMenus(); const d = await Store.get('canvas:' + m.id); if (!d) return; const c = structuredClone(d); c.id = uid(); c.name = m.name + ' copy'; c.updated = Date.now(); await Store.set('canvas:' + c.id, c); S.meta.unshift({ id: c.id, name: c.name, updated: c.updated, thumb: m.thumb }); await saveIndex(); renderHome(); toast('Canvas duplicated'); } }, 'Duplicate'),
+    h('hr'),
+    h('button', { class: 'danger', onclick: () => { closeMenus(); confirmModal('Delete “' + m.name + '”?', 'This removes the canvas and its images from this browser. You can’t undo this.', 'Delete', async () => { await Store.del('canvas:' + m.id); S.meta = S.meta.filter(x => x.id !== m.id); await saveIndex(); renderHome(); toast('Canvas deleted'); }); } }, 'Delete'));
+  document.body.append(menu);
+}
+function renameModal(m) {
+  const inp = h('input', { class: 'field', id: 'rename-input', value: m.name });
+  const done = async () => { const v = inp.value.trim(); if (!v) return; m.name = v; m.updated = Date.now(); const d = await Store.get('canvas:' + m.id); if (d) { d.name = v; await Store.set('canvas:' + m.id, d); } await saveIndex(); bg.remove(); renderHome(); };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') done(); if (e.key === 'Escape') bg.remove(); });
+  const bg = h('div', { class: 'modal-bg', onclick: e => { if (e.target === bg) bg.remove(); } }, h('div', { class: 'modal', role: 'dialog' }, h('h3', null, 'Rename canvas'), inp, h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: () => bg.remove() }, 'Cancel'), h('button', { class: 'btn primary', onclick: done }, 'Save'))));
+  document.body.append(bg); inp.focus(); inp.select();
+}
+function confirmModal(title, text, okLabel, ok) {
+  const bg = h('div', { class: 'modal-bg', onclick: e => { if (e.target === bg) bg.remove(); } }, h('div', { class: 'modal', role: 'dialog' }, h('h3', null, title), h('p', null, text), h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: () => bg.remove() }, 'Cancel'), h('button', { class: 'btn primary', onclick: () => { bg.remove(); ok(); } }, okLabel))));
+  document.body.append(bg); $('.btn.primary', bg).focus();
+}
+function serviceModal() {
+  const has = !!Keys.gemini;
+  const inp = h('input', { class: 'field', id: 'gemini-key', type: 'password', autocomplete: 'off', spellcheck: false, placeholder: has ? 'Key saved. Paste a new one to replace it' : 'Paste your Gemini API key (starts with AIza)' });
+  const status = h('p', { class: 'xinfo' }, has ? 'A Gemini key is saved in this browser. Nano Banana nodes make real images.' : 'No key saved. Generate and Edit nodes make mock previews.');
+  const save = () => { const raw = inp.value.replace(/[\s\u200B-\u200D\uFEFF"'`]/g, ''); if (!raw) return; const m = raw.match(/AIza[\w\-]{20,}/); const v = m ? m[0] : raw; if (v.length < 20) { status.textContent = 'That is too short to be an API key. In Google AI Studio press Copy next to your key, then paste here.'; status.className = 'xinfo warn'; return; } Keys.gemini = v; bg.remove(); toast('Gemini key saved in this browser'); refreshSvc(); };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') save(); });
+  const bg = h('div', { class: 'modal-bg', onclick: e => { if (e.target === bg) bg.remove(); } }, h('div', { class: 'modal', role: 'dialog', 'aria-label': 'Settings' },
+    h('h3', null, 'Settings · AI image service'),
+    h('div', { class: 'grp', style: 'display:flex;flex-direction:column;gap:8px' }, h('div', { class: 'label' }, 'Google Gemini API key (Nano Banana Pro and Nano Banana 2)'), inp, status,
+      h('p', { style: 'font-size:12.5px' }, 'Get a key at aistudio.google.com → Get API key. The key is kept only in this browser on this device and is sent only to Google. Image models need billing turned on in Google AI Studio.')),
+    h('div', { class: 'opt' }, h('span', { class: 'muted', html: ic('plug') }), h('div', null, h('b', null, 'GPT Image 2 and Seedream 5.0'), h('small', null, 'Listed in the model menu but not connected yet. They run as mock previews.'))),
+    h('div', { class: 'acts' }, has && h('button', { class: 'btn', onclick: () => { Keys.gemini = ''; bg.remove(); toast('Key removed'); refreshSvc(); } }, 'Remove key'), h('button', { class: 'btn', onclick: () => bg.remove() }, 'Close'), h('button', { class: 'btn primary', onclick: save }, 'Save key'))));
+  document.body.append(bg); inp.focus();
+}
+function refreshSvc() { const b = $('#svcBtn'); if (b) b.innerHTML = ic('plug') + '<span>AI: </span><b>' + (Keys.gemini ? 'Gemini key set' : 'Mock · add key') + '</b>'; if (S.doc && S.doc.view) { S.doc.nodes.forEach(n => { if (WORK.includes(n.type)) n.ver++; }); renderNodes(); drawWires(); } }
+function closeMenus() { $$('.menu').forEach(m => m.remove()); }
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.menu')) closeMenus(); }, true);
+
+/* ---------- theme ---------- */
+function isDark() { const t = document.documentElement.dataset.theme; if (t) return t === 'dark'; return !matchMedia('(prefers-color-scheme: light)').matches; }
+function toggleTheme() { const v = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = v; ls.set('apsect-theme', v); const b = $('#themeBtn'); if (b) b.innerHTML = ic(isDark() ? 'sun' : 'moon'); drawMinimap(); }
+{ const t = ls.get('apsect-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; }
+
+/* ================= EDITOR ================= */
+let stage, world, wires, saveT, savedEl;
+async function openCanvas(id) {
+  let doc = await Store.get('canvas:' + id);
+  if (!doc) { toast('That canvas was not found'); location.hash = ''; return; }
+  // clean: drop assets nothing uses, reset interrupted runs
+  const used = new Set(); doc.nodes.forEach(n => { if (n.data.asset) used.add(n.data.asset); n.results.forEach(r => used.add(r)); if (n.status === 'running') { n.status = n.results.length ? 'done' : 'idle'; } });
+  Object.keys(doc.assets).forEach(k => { if (!used.has(k)) delete doc.assets[k]; });
+  migratePorts(doc);
+  S.doc = doc; S.sel.clear(); S.selEdge = null; S.undo = []; S.redo = []; S.tool = 'select';
+  $('#home').hidden = true; $('#editor').hidden = false; buildEditor();
+  const hadView = !!doc.view;
+  if (doc.view) applyView(); else fitView(true);
+  renderAll();
+  if (makeRoom() && !hadView) fitView();
+}
+/* Boxes grew (settings shown on them): push any box that now overlaps another one straight down */
+function migratePorts(doc) { // v16: Original/Reference inputs live on the Prompt box, Generate has one input
+  const byId = id => doc.nodes.find(x => x.id === id);
+  doc.nodes.filter(x => x.type === 'prompt').forEach(pn => { let k = 0; doc.edges.forEach(e => { if (e.to === pn.id && e.port === 'images') { k++; e.port = 'ref' + k; } }); if (k > (pn.data.refs || 3)) pn.data.refs = k; });
+  doc.nodes.filter(x => x.type === 'generate').forEach(g => {
+    const mine = doc.edges.filter(e => e.to === g.id && e.port !== 'in'); if (!mine.length) return;
+    const pe = mine.find(e => e.port === 'prompt'); const pn = pe && byId(pe.from);
+    mine.forEach(e => {
+      if (e.port === 'prompt') { e.port = 'in'; return; }
+      if (pn && pn.type === 'prompt' && (isOrig(e.port) || /^ref\d+$/.test(e.port))) {
+        if (!doc.edges.some(x => x.to === pn.id && x.from === e.from && x.port === e.port)) doc.edges.push({ id: uid(), from: e.from, to: pn.id, port: e.port });
+        if (isOrig(e.port) && e.port !== 'original') pn.data.origs = Math.max(pn.data.origs || 1, +e.port.slice(8));
+        if (/^ref/.test(e.port)) pn.data.refs = Math.max(pn.data.refs || 3, +e.port.slice(3));
+        e.dead = true;
+      } else e.port = 'in';
+    });
+  });
+  doc.edges = doc.edges.filter(e => !e.dead);
+  const seen = new Set(); doc.edges = doc.edges.filter(e => { const k = e.from + '>' + e.to + '>' + e.port; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+function makeRoom() {
+  const list = S.doc.nodes.filter(n => !DEFS[n.type].anno);
+  const sz = new Map(list.map(n => [n.id, nodeSize(n)])); let moved = false;
+  for (let pass = 0; pass < 40; pass++) {
+    let any = false; list.sort((a, b) => a.y - b.y || a.x - b.x);
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j], A = sz.get(a.id), B = sz.get(b.id);
+      if (a.x < b.x + B.w && a.x + A.w > b.x && b.y < a.y + A.h && b.y + B.h > a.y) { b.y = a.y + A.h + 28; any = true; }
+    }
+    if (!any) break; moved = true;
+  }
+  if (moved) { renderNodes(); drawWires(); scheduleSave(); }
+  return moved;
+}
+function buildEditor() {
+  const ed = $('#editor'); ed.textContent = '';
+  stage = h('div', { id: 'stage' }); world = h('div', { id: 'world' });
+  wires = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); wires.id = 'wires';
+  world.append(wires); stage.append(world);
+  const name = h('input', { class: 'pname', id: 'canvas-name', value: S.doc.name, 'aria-label': 'Canvas name', onchange: () => { S.doc.name = name.value.trim() || 'Untitled canvas'; name.value = S.doc.name; scheduleSave(); }, onkeydown: e => { if (e.key === 'Enter') name.blur(); } });
+  savedEl = h('span', { class: 'saved' }, Store.ok ? 'Saved' : 'Not saved in this view');
+  const top = h('div', { class: 'topbar' },
+    h('div', { class: 'tb-left' }, h('button', { class: 'mark', title: 'Back to Home', 'aria-label': 'Back to Home', html: ic('logo'), onclick: () => { location.hash = ''; } }), name, savedEl),
+    h('div', { class: 'tb-right' },
+      h('button', { class: 'svc', id: 'svcBtn', title: 'Settings: AI image service and API key', onclick: serviceModal }),
+      h('button', { class: 'ibtn', id: 'themeBtn', title: 'Switch theme', 'aria-label': 'Switch theme', html: ic(isDark() ? 'sun' : 'moon'), onclick: toggleTheme }),
+      h('button', { class: 'btn', id: 'tplBtn', title: 'Save this layout as a template', onclick: async () => { await saveNow(); const m = S.meta.find(x => x.id === S.doc.id); saveTemplateModal(S.doc, m && m.thumb); }, html: ic('tpl') + '<span class="xl">Save as template</span>' }),
+      h('button', { class: 'btn', id: 'exportBtn', title: 'Download images', onclick: () => openExport([], null), html: ic('download') + '<span class="xl">Export</span>' }),
+      h('button', { class: 'btn primary', id: 'renderAll', onclick: renderAllNodes, html: ic('render') + 'Render all' })));
+  const lb = (icon, title, fn, id) => h('button', { class: 'ibtn', title, 'aria-label': title, html: ic(icon), onclick: fn, id });
+  const left = h('div', { class: 'leftbar' },
+    lb('undo', 'Undo (Ctrl+Z)', undo, 'bUndo'), lb('redo', 'Redo (Ctrl+Shift+Z)', redo, 'bRedo'), h('hr'),
+    lb('fit', 'Fit to screen (Shift+1)', () => fitView()), lb('map', 'Minimap', () => { S.minimap = !S.minimap; ls.set('apsect-minimap', S.minimap ? '1' : ''); renderChrome(); }, 'bMap'), h('hr'),
+    lb('zin', 'Zoom in', () => zoomBy(1.2)), lb('zout', 'Zoom out', () => zoomBy(1 / 1.2)), h('div', { class: 'zl', id: 'zl' }, '100%'));
+  const tools = [['select', 'Select (V)'], ['hand', 'Hand (H)'], ['text', 'Text (T)'], ['sticky', 'Sticky note (N)'], ['shape', 'Shape (R)'], ['arrow', 'Arrow (A)'], ['comment', 'Comment (C)']];
+  const tb = h('div', { class: 'toolbar', role: 'toolbar' }, ...tools.map(([t, title]) => h('button', { class: 'ibtn tool', 'data-tool': t, title, 'aria-label': title, html: ic(t), onclick: () => setTool(t) })),
+    h('div', { class: 'sep' }), h('button', { class: 'ibtn addbtn', title: 'Add node', 'aria-label': 'Add node', html: ic('plus'), onclick: e => { e.stopPropagation(); addMenuAtToolbar(e.currentTarget); } }));
+  const mm = h('div', { class: 'minimap', id: 'minimap', hidden: true }, h('canvas', { id: 'mmc' }));
+  const panel = h('aside', { class: 'panel', id: 'panel', hidden: true });
+  const hint = h('div', { class: 'hint', id: 'hint', hidden: true }, h('b', null, 'Empty canvas'), 'Press the orange + button, or double-click anywhere, to add your first node.');
+  const fileIn = h('input', { type: 'file', accept: 'image/*', id: 'fileIn', hidden: true });
+  ed.append(stage, hint, top, left, tb, mm, panel, fileIn); refreshSvc();
+  S.minimap = !!ls.get('apsect-minimap');
+  bindStage(); mmBind();
+}
+function renderChrome() {
+  $$('.tool').forEach(b => b.classList.toggle('on', b.dataset.tool === S.tool));
+  stage.className = (S.tool === 'hand' || S.space ? 'hand ' : '') + 'tool-' + S.tool;
+  $('#bUndo').disabled = !S.undo.length; $('#bRedo').disabled = !S.redo.length;
+  $('#bMap').classList.toggle('on', S.minimap); $('#minimap').hidden = !S.minimap;
+  $('#hint').hidden = S.doc.nodes.length > 0;
+  drawMinimap();
+}
+function setTool(t) { S.tool = t; renderChrome(); }
+
+/* ---------- view ---------- */
+function applyView() {
+  const v = S.doc.view; world.style.transform = `translate(${v.x}px,${v.y}px) scale(${v.z})`;
+  const g = 22 * v.z; stage.style.backgroundSize = `${g}px ${g}px`; stage.style.backgroundPosition = `${v.x}px ${v.y}px`;
+  const zl = $('#zl'); if (zl) zl.textContent = Math.round(v.z * 100) + '%';
+  drawMinimap();
+}
+function toWorld(cx, cy) { const r = stage.getBoundingClientRect(), v = S.doc.view; return { x: (cx - r.left - v.x) / v.z, y: (cy - r.top - v.y) / v.z }; }
+function zoomAt(cx, cy, f) {
+  const v = S.doc.view, r = stage.getBoundingClientRect(); const nz = clamp(v.z * f, 0.1, 3); const px = cx - r.left, py = cy - r.top;
+  v.x = px - (px - v.x) * (nz / v.z); v.y = py - (py - v.y) * (nz / v.z); v.z = nz; applyView(); scheduleSave(true);
+}
+function zoomBy(f) { const r = stage.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, f); }
+function nodeSize(n) { const el = world.querySelector(`[data-id="${n.id}"]`); return el ? { w: el.offsetWidth, h: el.offsetHeight } : { w: DEFS[n.type].w || 200, h: 200 }; }
+function bounds(list) {
+  let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+  list.forEach(n => { const s = nodeSize(n); a = Math.min(a, n.x); b = Math.min(b, n.y); c = Math.max(c, n.x + s.w); d = Math.max(d, n.y + s.h); });
+  return list.length ? { x: a, y: b, w: c - a, h: d - b } : null;
+}
+function fitView(first) {
+  const r = stage.getBoundingClientRect();
+  if (!S.doc.nodes.length) { S.doc.view = { x: r.width / 2, y: r.height / 2, z: 1 }; applyView(); return; }
+  if (first) { S.doc.view = { x: 0, y: 0, z: 1 }; applyView(); renderNodes(); }
+  const b = bounds(S.doc.nodes); const padX = 120, padTop = 90, padBot = 110;
+  const z = clamp(Math.min((r.width - padX * 2) / b.w, (r.height - padTop - padBot) / b.h), 0.15, 1.1);
+  S.doc.view = { z, x: (r.width - b.w * z) / 2 - b.x * z, y: padTop + (r.height - padTop - padBot - b.h * z) / 2 - b.y * z };
+  applyView(); if (!first) scheduleSave(true);
+}
+
+/* ---------- history & save ---------- */
+const snap = () => JSON.stringify({ nodes: S.doc.nodes, edges: S.doc.edges });
+function commit() { S.undo.push(snap()); if (S.undo.length > 80) S.undo.shift(); S.redo = []; }
+function restore(str) { const o = JSON.parse(str); o.nodes.forEach(n => { n.ver = (n.ver || 0) + 1000; if (n.status === 'running') n.status = n.results.length ? 'done' : 'idle'; }); S.doc.nodes = o.nodes; S.doc.edges = o.edges; S.sel = new Set([...S.sel].filter(id => nodeById(id))); renderAll(); scheduleSave(); }
+function undo() { if (!S.undo.length) return; S.redo.push(snap()); restore(S.undo.pop()); }
+function redo() { if (!S.redo.length) return; S.undo.push(snap()); restore(S.redo.pop()); }
+function scheduleSave(quiet) {
+  if (!S.doc) return; if (!quiet) S.doc.updated = Date.now();
+  if (savedEl && Store.ok) savedEl.textContent = 'Saving…';
+  clearTimeout(saveT); saveT = setTimeout(saveNow, 500);
+}
+async function saveNow() {
+  clearTimeout(saveT); const d = S.doc; if (!d) return;
+  const ok = await Store.set('canvas:' + d.id, d);
+  let m = S.meta.find(x => x.id === d.id); if (!m) { m = { id: d.id }; S.meta.unshift(m); }
+  m.name = d.name; m.updated = d.updated;
+  const thumbAsset = pickThumb(d); if (thumbAsset !== m.thumbSrc) { m.thumbSrc = thumbAsset; m.thumb = thumbAsset ? await shrink(d.assets[thumbAsset], 420, 0.75).catch(() => null) : null; }
+  await saveIndex();
+  if (savedEl) savedEl.textContent = ok ? 'Saved' : 'Not saved in this view';
+}
+function pickThumb(d) {
+  const outs = d.nodes.filter(n => (n.type === 'generate' || n.type === 'edit') && n.results.length).sort((a, b) => b.x - a.x);
+  if (outs[0]) return outs[0].results[outs[0].sel] || outs[0].results[0];
+  const up = d.nodes.find(n => n.type === 'upload' && n.data.asset); return up ? up.data.asset : null;
+}
+
+/* ---------- rendering nodes ---------- */
+function renderAll() { renderNodes(); drawWires(); renderPanel(); renderChrome(); }
+function renderNodes() {
+  const seen = new Set();
+  S.doc.nodes.forEach(n => {
+    seen.add(n.id); let el = world.querySelector(`.node[data-id="${n.id}"]`);
+    if (!el) { el = h('div', { class: 'node', 'data-id': n.id }); world.append(el); el._ver = -1; }
+    if (el._ver !== n.ver) { buildNode(el, n); el._ver = n.ver; }
+    placeNode(el, n);
+    el.classList.toggle('sel', S.sel.has(n.id));
+  });
+  $$('.node', world).forEach(el => { if (!seen.has(el.dataset.id)) el.remove(); });
+}
+function placeNode(el, n) {
+  if (n.type === 'arrow') { const x0 = Math.min(n.x, n.data.x2), y0 = Math.min(n.y, n.data.y2); el.style.left = x0 + 'px'; el.style.top = y0 + 'px'; el.style.width = Math.max(1, Math.abs(n.data.x2 - n.x)) + 'px'; el.style.height = Math.max(1, Math.abs(n.data.y2 - n.y)) + 'px'; drawArrow(el, n, x0, y0); return; }
+  el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
+  if (n.type === 'sticky' || n.type === 'shape') { el.style.width = n.data.w + 'px'; el.style.height = n.data.h + 'px'; }
+  else if (DEFS[n.type].w) el.style.width = nodeW(n) + 'px';
+}
+function nodeW(n) { return DEFS[n.type].w; }
+function drawArrow(el, n, x0, y0) {
+  let svg = el.querySelector('svg.arrow'); if (!svg) return;
+  const ax = n.x - x0, ay = n.y - y0, bx = n.data.x2 - x0, by = n.data.y2 - y0; const ang = Math.atan2(by - ay, bx - ax), L = 14;
+  const d = `M${ax},${ay} L${bx},${by} M${bx - L * Math.cos(ang - 0.45)},${by - L * Math.sin(ang - 0.45)} L${bx},${by} L${bx - L * Math.cos(ang + 0.45)},${by - L * Math.sin(ang + 0.45)}`;
+  svg.innerHTML = `<path class="hit" d="M${ax},${ay} L${bx},${by}"/><path d="${d}"/>`;
+}
+const imgSrc = id => (id && S.doc.assets[id]) || '';
+function inputsOf(n) { const m = {}; S.doc.edges.forEach(e => { if (e.to === n.id) m[e.port] = nodeById(e.from); }); return m; }
+function inputsList(n, port) { return S.doc.edges.filter(e => e.to === n.id && (!port || e.port === port)).map(e => nodeById(e.from)).filter(Boolean); }
+function imagesOf(n, seen = new Set()) { // every image a node passes on (multi-wire inputs included)
+  if (!n || seen.has(n.id)) return []; seen.add(n.id);
+  let out = [];
+  if (n.type === 'upload') out = [n.data.asset, ...inputsList(n, 'images').flatMap(s => imagesOf(s, seen))];
+  else if (n.type === 'prompt') out = insOf(n).flatMap(q => inputsList(n, q.id).flatMap(s => imagesOf(s, seen)));
+  else if (n.type === 'plan') out = dsOf(n).map(outputOf);
+  else out = [outputOf(n)];
+  return [...new Set(out.filter(Boolean))];
+}
+const hasOutput = n => n.type === 'prompt' ? (outputOf(n) != null || imagesOf(n).length > 0) : (outputOf(n) != null || imagesOf(n).length > 0);
+function outputOf(n) {
+  if (!n) return null;
+  if (n.type === 'prompt') return n.data.text.trim() || null;
+  if (n.type === 'upload') return n.data.asset;
+  if (n.type === 'generate') return n.results[n.sel] || n.results[0] || null;
+  if (n.type === 'edit' || n.type === 'detail') return n.results[0] || null;
+  if (n.type === 'plan') return dsOf(n).map(outputOf).find(Boolean) || null;
+  return null;
+}
+function buildNode(el, n) {
+  const def = DEFS[n.type]; el.textContent = ''; el.className = 'node t-' + n.type + (def.anno ? ' anno' : '') + ' st-' + n.status + (S.sel.has(n.id) ? ' sel' : '');
+  if (def.anno) return buildAnno(el, n);
+  const statusTxt = { idle: 'Idle', running: 'Running', done: 'Done', error: 'Error' }[n.status];
+  const head = h('div', { class: 'nhead' }, h('span', { class: 'ti', html: ic(def.icon) }), h('span', { class: 't', title: n.data.title }, n.data.title),
+    h('span', { class: 'pill ' + n.status }, statusTxt),
+    h('button', { class: 'rbtn nodrag', title: 'Render this node', 'aria-label': 'Render this node', html: ic('play'), disabled: n.status === 'running', onclick: () => runNode(n.id) }),
+    h('button', { class: 'rbtn xbtn nodrag', title: 'Delete this node', 'aria-label': 'Delete this node', html: ic('x'), onclick: e => { e.stopPropagation(); deleteNodes([n.id]); } }));
+  const body = h('div', { class: 'nbody' });
+  const ins = inputsOf(n);
+  if (n.type === 'generate') {
+    const srcs = inputsList(n, 'in'); const pn = srcs.filter(x => x.type === 'prompt');
+    const cnt = (f) => pn.reduce((a, x) => a + insOf(x).filter(f).reduce((b, q) => b + inputsList(x, q.id).length, 0), 0);
+    const oN = cnt(q => isOrig(q.id)), rN = cnt(q => /^ref/.test(q.id)), dN = srcs.length - pn.length;
+    body.append(h('div', { class: 'prow' }, h('span', null, 'Input'), h('span', { class: 'pv' + (srcs.length ? ' on' : '') }, srcs.length ? srcs.length === 1 ? (srcs[0].data.title || DEFS[srcs[0].type].title) : srcs.length + ' tools connected' : '—')),
+      h('div', { class: 'prow' }, h('span', null, 'Prompts · originals · references'), h('span', { class: 'pv' + (srcs.length ? ' on' : '') }, `${pn.length} · ${oN + (oN ? 0 : Math.min(dN, 1))} · ${rN + Math.max(0, dN - (oN ? 0 : 1))}`)));
+  }
+  insOf(n).filter(() => n.type !== 'generate').forEach(p => {
+    const all = inputsList(n, p.id); const src = all[all.length - 1]; const v = all.length > 1 ? all.length + ' connected' : src ? (src.data.title || DEFS[src.type].title) : (p.multi ? '—' : '—');
+    body.append(h('div', { class: 'prow' + (isOrig(p.id) ? ' orig' : '') }, h('span', null, p.label), h('span', { class: 'pv' + (src ? ' on' : '') }, v)));
+  });
+  if (n.type === 'prompt') {
+    const oc = origCount(n); const lastOW = S.doc.edges.some(e => e.to === n.id && e.port === 'original' + oc);
+    body.append(h('div', { class: 'addref' },
+      h('button', { class: 'btn sm nodrag', title: 'Add another original image input (another view of the same model)', disabled: oc >= MAX_ORIGS, onclick: () => { commit(); n.data.origs = oc + 1; n.ver++; renderNodes(); drawWires(); scheduleSave(); }, html: ic('plus') + 'Add original' }),
+      oc > 1 && h('button', { class: 'btn sm nodrag', title: lastOW ? 'Disconnect the last original first' : 'Remove the last original input', disabled: lastOW, onclick: () => { commit(); n.data.origs = oc - 1; n.ver++; renderNodes(); drawWires(); scheduleSave(); } }, '−')));
+    const rc = refCount(n); const lastWired = S.doc.edges.some(e => e.to === n.id && e.port === 'ref' + rc);
+    body.append(h('div', { class: 'addref' },
+      h('button', { class: 'btn sm nodrag', title: 'Add a reference image input', disabled: rc >= MAX_REFS, onclick: () => { commit(); n.data.refs = rc + 1; n.ver++; renderNodes(); drawWires(); scheduleSave(); }, html: ic('plus') + 'Add reference' }),
+      rc > 1 && h('button', { class: 'btn sm nodrag', title: lastWired ? 'Disconnect the last reference first' : 'Remove the last reference input', disabled: lastWired, onclick: () => { commit(); n.data.refs = rc - 1; n.ver++; renderNodes(); drawWires(); scheduleSave(); } }, '−')));
+  }
+  if (n.type === 'prompt') {
+    body.append(h('textarea', { class: 'nta nodrag', 'data-field': 'text', placeholder: 'Describe the image: light, mood, materials, camera…', value: n.data.text, onfocus: () => commit(), oninput: e => { n.data.text = e.target.value; syncField(n.id, 'text', e.target); scheduleSave(); }, onpointerdown: e => e.stopPropagation(), onwheel: e => e.stopPropagation() }));
+  }
+  if (n.type === 'upload') {
+    if (n.data.asset) {
+      body.append(h('div', { class: 'preview', style: 'aspect-ratio:4/3' }, h('img', { src: imgSrc(n.data.asset), alt: n.data.title, draggable: false, ondblclick: () => lightbox([n.data.asset], 0, n) })));
+      body.append(h('div', { class: 'nfoot' }, h('span', { class: 'role grow' }, n.data.role), h('button', { class: 'btn sm nodrag', onclick: () => pickFile(n) }, 'Replace')));
+    } else body.append(h('div', { class: 'drop nodrag', onclick: () => pickFile(n) }, h('div', null, h('div', { html: ic('upload'), style: 'display:grid;place-items:center;margin-bottom:6px' }), 'Drop an image here', h('br'), h('span', { class: 'muted' }, 'or click to upload'))));
+    el.ondragover = e => { e.preventDefault(); el.classList.add('dragover'); };
+    el.ondragleave = () => el.classList.remove('dragover');
+    el.ondrop = e => { e.preventDefault(); el.classList.remove('dragover'); const f = e.dataTransfer.files[0]; if (f) readFileInto(n, f); };
+  }
+  if (n.type === 'plan') {
+    const counts = [3, 6, 9, 12]; const isCustom = !counts.includes(n.data.count);
+    const kids = S.doc.nodes.filter(c => c.type === 'detail' && c.data.plan === n.id).length;
+    const setCount = c => { commit(); n.data.count = clamp(Math.round(c) || 3, 1, 24); n.ver++; renderNodes(); renderPanel(true); scheduleSave(); };
+    body.append(h('div', { class: 'label' }, 'How many detail shots?'),
+      h('div', { class: 'row', style: 'display:flex;gap:6px;flex-wrap:wrap' }, ...counts.map(c => h('button', { class: 'chip nodrag' + (n.data.count === c ? ' on' : ''), onclick: () => setCount(c) }, String(c))),
+        h('input', { type: 'number', class: 'nodrag', min: 1, max: 24, value: isCustom ? n.data.count : '', placeholder: 'Custom', 'aria-label': 'Custom number of shots', style: 'width:76px;height:28px;border-radius:8px;border:1px solid ' + (isCustom ? 'var(--acc)' : 'var(--line)') + ';background:var(--bg2);padding:0 8px', onchange: e => setCount(+e.target.value), onpointerdown: e => e.stopPropagation() })),
+      h('div', { class: 'label' }, 'Shot aspect ratio'),
+      h('div', { class: 'row', style: 'display:flex;gap:6px;flex-wrap:wrap' }, ...['4:5', '3:4', '1:1', '16:9', '9:16'].map(a => h('button', { class: 'chip nodrag' + (n.data.aspect === a ? ' on' : ''), onclick: () => { commit(); n.data.aspect = a; n.ver++; renderNodes(); scheduleSave(); } }, a))),
+      h('div', { class: 'xinfo' }, (Keys.gemini ? 'The AI reads the main image and plans a different camera view for each shot.' : 'Without an API key: a standard arch-viz shot list, made as zoomed crops of the main image.') + (kids ? ` ${kids} DS box${kids > 1 ? 'es' : ''} made.` : '')),
+      h('div', { class: 'nfoot' }, h('button', { class: 'btn sm primary nodrag', style: 'flex:1;justify-content:center', disabled: n.status === 'running', onclick: () => runNode(n.id), html: ic('grid') + (kids ? `Re-plan & render ${n.data.count} shots` : `Create ${n.data.count} detail shots`) })));
+    if (n.status === 'running') body.append(h('div', { class: 'xinfo' }, 'Reading the main image and planning shots…'));
+  }
+  if (n.type === 'detail') {
+    const cur0 = outputOf(n);
+    const pv = h('div', { class: 'preview', style: 'aspect-ratio:' + n.data.aspect.replace(':', '/') }, cur0 ? h('img', { src: imgSrc(cur0), alt: n.data.title, draggable: false, ondblclick: () => { const sib = n.data.plan ? S.doc.nodes.filter(c => c.type === 'detail' && c.data.plan === n.data.plan).sort((a, b) => a.data.seq - b.data.seq) : [n]; const list = sib.map(outputOf); lightbox(list, Math.max(0, list.indexOf(cur0)), null); } }) : h('div', { class: 'ph' }, n.data.focus || 'Connect the main image and press Render'));
+    if (n.status === 'running') pv.append(h('div', { class: 'busy' }, h('div', { class: 'spin' }), h('div', null, 'Shooting detail…'), h('div', { class: 'bar' }, h('i', { class: 'prog', style: 'width:' + Math.round(n.progress * 100) + '%' }))));
+    body.append(pv, h('div', { class: 'xinfo', style: 'font-size:11.5px' }, (n.data.camera ? n.data.camera + ' · ' : '') + n.data.aspect + (service(modelOf(n)) === MockService ? ' · crop preview (add a Gemini key for AI shots)' : '')));
+    body.append(h('div', { class: 'nfoot' },
+      h('button', { class: 'btn sm primary nodrag', disabled: n.status === 'running', onclick: () => { commit(); if (n.results.length) n.data.seed = (n.data.seed || 0) + 1; runNode(n.id); }, html: ic('retry') + (n.results.length ? 'Regenerate' : 'Render') }),
+      h('span', { class: 'grow' }),
+      h('button', { class: 'btn sm nodrag', disabled: !cur0, onclick: () => openExport([cur0], n), html: ic('download') + 'Download' })));
+  }
+  if (n.type === 'generate' || n.type === 'edit') {
+    const ar = n.type === 'generate' ? n.data.aspect.replace(':', '/') : '4/3';
+    const cur = outputOf(n);
+    const pv = h('div', { class: 'preview', style: 'aspect-ratio:' + ar }, cur ? h('img', { src: imgSrc(cur), alt: 'Result', draggable: false, ondblclick: () => { const grp = n.type === 'generate' ? (n.data.parent && nodeById(n.data.parent) ? [nodeById(n.data.parent), ...kidsOf(nodeById(n.data.parent))] : [n, ...kidsOf(n)]) : [n]; const list = grp.length > 1 ? grp.map(g => outputOf(g)) : n.results; lightbox(list, grp.length > 1 ? Math.max(0, list.indexOf(cur)) : (n.type === 'generate' ? n.sel : 0), grp.length > 1 ? null : n); } }) : h('div', { class: 'ph' }, (n.type === 'generate' ? `${n.data.aspect} · ${n.data.count} variation${n.data.count > 1 ? 's' : ''}` : (rawActive(adjOf(n)) ? 'Camera Raw: ' + RAW_KEYS.filter(k => adjOf(n)[k]).slice(0, 4).map(k => k + ' ' + (adjOf(n)[k] > 0 ? '+' : '') + adjOf(n)[k]).join(', ') : 'Color-corrected image appears here')), h('br'), h('span', { style: 'font-size:11px' }, modelOf(n).name + ' · ' + (n.data.res || '4K'))));
+    if (n.status === 'running') pv.append(h('div', { class: 'busy' }, h('div', { class: 'spin' }), h('div', null, n.type === 'generate' ? 'Generating…' : 'Editing…'), h('div', { class: 'bar' }, h('i', { class: 'prog', style: 'width:' + Math.round(n.progress * 100) + '%' }))));
+    body.append(pv);
+    if (n.type === 'generate' && n.results.length > 1) body.append(h('div', { class: 'thumbs' }, ...n.results.map((r, i) => h('button', { class: 'nodrag' + (i === n.sel ? ' on' : ''), title: 'Use variation ' + (i + 1), onclick: () => { commit(); n.sel = i; n.ver++; renderNodes(); renderPanel(true); drawWires(); refreshDownstream(n); scheduleSave(); }, ondblclick: () => lightbox(n.results, i, n) }, h('img', { src: imgSrc(r), alt: 'Variation ' + (i + 1), draggable: false })))));
+    if (n.type === 'edit') body.append(h('textarea', { class: 'nta nodrag', 'data-field': 'instruction', style: 'min-height:56px', placeholder: ins.instr ? 'Extra color words (added to the connected prompt)' : 'Color prompt, e.g. “warm golden hour, soft shadows, punchy”', value: n.data.instruction, onfocus: () => commit(), oninput: e => { n.data.instruction = e.target.value; syncField(n.id, 'instruction', e.target); scheduleSave(); }, onpointerdown: e => e.stopPropagation(), onwheel: e => e.stopPropagation() }));
+    if (n.status === 'error') body.append(h('div', { class: 'err' }, n.error));
+    body.append(h('div', { class: 'nfoot' },
+      n.status === 'error' ? h('button', { class: 'btn sm primary nodrag', onclick: () => runNode(n.id), html: ic('retry') + 'Retry' })
+        : h('button', { class: 'btn sm primary nodrag', disabled: n.status === 'running', onclick: () => runNode(n.id), html: ic(n.type === 'generate' ? 'wand' : 'brush') + (n.type === 'generate' ? 'Generate' : 'Apply color') }),
+      h('span', { class: 'grow' }),
+      h('button', { class: 'btn sm nodrag', disabled: !cur, title: 'Download', onclick: () => openExport([cur], n), html: ic('download') + 'Download' })));
+  } else if (n.status === 'error') body.append(h('div', { class: 'err' }, n.error));
+  const short = p => ({ prompt: 'Prompt', original: 'Original', image: 'Image', instr: 'Color', images: 'Images', in: 'In' })[p.id] || p.id.replace(/^ref(\d+)$/, 'Ref $1').replace(/^original(\d+)$/, 'Original $1');
+  const linked = id => S.doc.edges.some(e => e.to === n.id && e.port === id);
+  const pbar = h('div', { class: 'pbar' },
+    h('div', { class: 'pins' }, ...insOf(n).map(p => h('div', { class: 'pwrap' + (isOrig(p.id) ? ' orig' : '') }, h('span', { class: 'port in' + (linked(p.id) ? ' linked' : ''), 'data-port': p.id, 'data-t': p.t, title: 'Input: ' + p.label + ' (accepts many wires)' }), h('i', null, short(p))))),
+    def.out && h('div', { class: 'pwrap' }, h('span', { class: 'port out', 'data-port': def.out.id, 'data-t': def.out.t, title: 'Output: ' + def.out.label + ' (drag to an input, many wires allowed)' }), h('i', null, 'Out')));
+  el.classList.add('wf');
+  body.append(settingsCard(n));
+  el.append(head, body, pbar);
+}
+function buildAnno(el, n) {
+  const editable = (div, key) => {
+    div.addEventListener('dblclick', e => { e.stopPropagation(); startEdit(div); });
+    div.addEventListener('blur', () => { div.contentEditable = 'false'; const v = div.innerText.replace(/\n$/, ''); if (v !== n.data[key]) { commit(); n.data[key] = v; scheduleSave(); } if (n.type === 'text' && !v.trim()) { deleteNodes([n.id], true); } });
+    div.addEventListener('keydown', e => { if (e.key === 'Escape') div.blur(); e.stopPropagation(); });
+    div.addEventListener('pointerdown', e => { if (div.isContentEditable) e.stopPropagation(); });
+  };
+  if (n.type === 'text') { const d = h('div', { class: 'anno-text', 'data-ph': 'Text' }, n.data.text); editable(d, 'text'); el.append(d); }
+  if (n.type === 'sticky') { const d = h('div', { class: 'anno-sticky' }, n.data.text); editable(d, 'text'); el.append(d, h('div', { class: 'resize' })); }
+  if (n.type === 'shape') el.append(h('div', { class: 'anno-shape' }), h('div', { class: 'resize' }));
+  if (n.type === 'comment') { const t = h('div', { class: 'txt' }, n.data.text || 'Comment'); editable(t, 'text'); el.append(h('div', { class: 'anno-comment' }, h('div', { class: 'pin', html: ic('comment') }), t)); }
+  if (n.type === 'arrow') { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'arrow'); el.append(svg); }
+  el.append(h('button', { class: 'anno-x nodrag', title: 'Delete', 'aria-label': 'Delete', html: ic('x'), onclick: e => { e.stopPropagation(); deleteNodes([n.id]); } }));
+}
+function startEdit(div) { div.contentEditable = 'true'; div.focus(); const r = document.createRange(); r.selectNodeContents(div); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+function syncField(id, key, src) { $$(`[data-field="${key}"]`).forEach(t => { if (t !== src && t.closest(`[data-for="${id}"],.node[data-id="${id}"]`)) t.value = src.value; }); }
+const dsOf = p => S.doc.nodes.filter(c => c.type === 'detail' && c.data.plan === p.id).sort((a, b) => a.data.seq - b.data.seq);
+function refreshDownstream(n) { if (n.type === 'detail' && n.data.plan && nodeById(n.data.plan)) refreshDownstream(nodeById(n.data.plan)); S.doc.edges.filter(e => e.from === n.id).forEach(e => { const t = nodeById(e.to); if (t) t.ver++; }); renderNodes(); drawWires(); }
+
+/* ---------- wires ---------- */
+function portPos(nodeId, port, dir) {
+  const el = world.querySelector(`.node[data-id="${nodeId}"] .port.${dir}[data-port="${port}"]`); if (!el) return null;
+  const r = el.getBoundingClientRect(); return toWorld(r.left + r.width / 2, r.top + r.height / 2);
+}
+function curve(a, b) { const dx = Math.max(50, Math.abs(b.x - a.x) * 0.5); return `M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}`; }
+function drawWires(temp) {
+  let out = '';
+  S.doc.edges.forEach(e => {
+    const fromN = nodeById(e.from); if (!fromN) return;
+    if (!DEFS[fromN.type].out) return;
+    const a = portPos(e.from, DEFS[fromN.type].out.id, 'out'), b = portPos(e.to, e.port, 'in'); if (!a || !b) return;
+    const d = curve(a, b);
+    out += `<g data-edge="${e.id}" class="${S.selEdge === e.id ? 'sel' : ''}"><path class="w" d="${d}"/><path class="hit" d="${d}"/></g>`;
+  });
+  if (temp) out += `<path class="temp" d="${curve(temp.a, temp.b)}"/>`;
+  let frames = '';
+  S.doc.nodes.forEach(m => { const ks = m.type === 'generate' ? kidsOf(m) : []; if (!ks.length) return; const b = bounds([m, ...ks]); if (!b) return;
+    frames += `<rect class="vframe" x="${b.x - 14}" y="${b.y - 34}" width="${b.w + 28}" height="${b.h + 48}" rx="22"/><text class="vlabel" x="${b.x}" y="${b.y - 14}">${(ks.length + 1)} variations</text>`; });
+  S.doc.nodes.forEach(m => { if (m.type !== 'plan') return; const ks = S.doc.nodes.filter(c => c.type === 'detail' && c.data.plan === m.id); if (!ks.length) return; const b = bounds(ks); if (!b) return;
+    frames += `<rect class="vframe" x="${b.x - 14}" y="${b.y - 34}" width="${b.w + 28}" height="${b.h + 48}" rx="22"/><text class="vlabel" x="${b.x}" y="${b.y - 14}">${ks.length} detail shots · ${String(m.data.title || 'Detail Plan').replace(/[<>&"]/g, '')}</text>`; });
+  wires.innerHTML = frames + out;
+}
+
+/* ---------- panel ---------- */
+let panelFor = null, panelVer = null;
+function renderPanel(force) {
+  const p = $('#panel'); if (!p) return;
+  const ids = [...S.sel]; const n = ids.length === 1 ? nodeById(ids[0]) : null;
+  if (!n || n.type !== 'shape' && n.type !== 'sticky') { p.hidden = true; panelFor = null; return; }
+  if (!force && panelFor === n.id && panelVer === n.ver) return;
+  if (p.contains(document.activeElement) && panelFor === n.id && !force) return;
+  panelFor = n.id; panelVer = n.ver; p.hidden = false; p.textContent = ''; p.dataset.for = n.id;
+  const def = DEFS[n.type];
+  const body = h('div', { class: 'pbody' });
+  const grp = (label, ...k) => h('div', { class: 'grp' }, h('div', { class: 'label' }, label), ...k);
+  p.append(h('header', null, h('span', { class: 'ti', style: 'color:var(--acc)', html: ic(def.icon || (n.type === 'sticky' ? 'sticky' : 'shape')) }), h('b', null, def.title || (n.type === 'sticky' ? 'Sticky note' : 'Shape')), h('button', { class: 'ibtn', 'aria-label': 'Close settings', html: ic('x'), onclick: () => { S.sel.clear(); renderNodes(); renderPanel(); } })), body);
+  if (def.anno) { body.append(h('p', { class: 'muted', style: 'margin:0' }, 'Drag the orange corner to resize. Double-click a sticky note to write on it.'), h('button', { class: 'btn', onclick: () => deleteNodes([n.id]), html: ic('trash') + 'Delete' })); return; }
+}
+/* Settings of a tool, shown on the box itself (onNode) */
+function settingsBody(n, onNode) {
+  const def = DEFS[n.type];
+  const body = h('div', { class: onNode ? 'nsetb' : 'pbody' });
+  const grp = (label, ...k) => h('div', { class: 'grp' }, h('div', { class: 'label' }, label), ...k);
+  const ID = v => onNode ? null : v;
+  body.append(grp('Name', h('input', { class: 'ptitle', id: ID('node-title'), value: n.data.title, onfocus: () => commit(), oninput: e => { n.data.title = e.target.value; const t = world.querySelector(`.node[data-id="${n.id}"] .nhead .t`); if (t) t.textContent = e.target.value; scheduleSave(); }, onchange: () => { S.doc.edges.filter(e => e.from === n.id).forEach(e => { const t = nodeById(e.to); if (t) t.ver++; }); renderNodes(); drawWires(); } })));
+  const ta = (key, ph, rows = 6) => h('textarea', { class: 'field', id: ID('panel-' + key), 'data-field': key, rows, placeholder: ph, value: n.data[key], onfocus: () => commit(), oninput: e => { n.data[key] = e.target.value; syncField(n.id, key, e.target); scheduleSave(); } });
+  if (n.type === 'prompt' && !onNode) body.append(grp('Prompt text', ta('text', 'Describe the image…', 9)));
+  if (n.type === 'upload') {
+    body.append(grp('What is this image?', h('div', { class: 'row' }, ...ROLES.map(r => h('button', { class: 'chip' + (n.data.role === r ? ' on' : ''), onclick: () => { commit(); n.data.role = r; n.ver++; renderNodes(); renderPanel(true); scheduleSave(); } }, r)))));
+    if (!onNode) body.append(grp('Image', n.data.asset ? h('div', { class: 'preview', style: 'aspect-ratio:4/3' }, h('img', { src: imgSrc(n.data.asset), alt: '', ondblclick: () => lightbox([n.data.asset], 0, n) })) : h('p', { class: 'muted', style: 'margin:0' }, 'No image yet.'), h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: () => pickFile(n), html: ic('upload') + (n.data.asset ? 'Replace image' : 'Upload image') }), n.data.asset && h('button', { class: 'btn sm', onclick: () => openExport([n.data.asset], n), html: ic('download') + 'Download…' }))));
+  }
+  const upd = fn => { commit(); fn(); n.ver++; renderAll(); renderPanel(true); scheduleSave(); };
+  if (n.type === 'detail') {
+    body.append(grp('Shot', ta('focus', 'What is in frame, e.g. the entrance canopy and door', 3)), grp('Camera', ta('camera', 'Lens, height, angle, e.g. 85mm, eye level, from the left', 2)));
+    body.append(grp('Aspect ratio', h('div', { class: 'row' }, ...['4:5', '3:4', '1:1', '16:9', '9:16'].map(a => h('button', { class: 'chip' + (n.data.aspect === a ? ' on' : ''), onclick: () => upd(() => { n.data.aspect = a; }) }, a)))));
+  }
+  if (n.type === 'generate' || n.type === 'detail' || n.type === 'plan' || (n.type === 'edit' && n.data.aiRepaint)) {
+    const md = modelOf(n);
+    body.append(grp('AI model', h('select', { class: 'sel-model', id: ID('model-select'), onchange: e => upd(() => { n.data.model = e.target.value; }) }, ...MODELS.map(m => h('option', { value: m.id, selected: m.id === md.id }, m.name + ' (' + m.by + ')'))),
+      h('span', { class: 'muted', style: 'font-size:12px;line-height:1.45' }, md.note + (isReal(md) ? ' Connected with your Gemini key.' : md.api === 'gemini' ? ' Add your Gemini API key in Settings for real images. Until then results are mock previews.' : ' Not connected yet, so results are mock previews. Use a Nano Banana model with your Gemini key for real images.'))));
+  }
+  if (n.type === 'generate') {
+    const presets = ['16:9', '3:4', '4:5', '1:1', '9:16']; const isCustom = !presets.includes(n.data.aspect);
+    const [cw, ch] = n.data.aspect.split(':');
+    const cwI = h('input', { type: 'number', id: ID('ar-w'), min: 1, max: 50, step: 0.1, value: cw, 'aria-label': 'Custom ratio width' }), chI = h('input', { type: 'number', id: ID('ar-h'), min: 1, max: 50, step: 0.1, value: ch, 'aria-label': 'Custom ratio height' });
+    const applyCustom = () => { const a = parseFloat(cwI.value), b = parseFloat(chI.value); if (!(a > 0 && b > 0) || a / b > 8 || b / a > 8) { toast('Use two numbers, for example 21 and 9 (up to 8 times wider than tall)'); return; } upd(() => { n.data.aspect = `${+a.toFixed(2)}:${+b.toFixed(2)}`; }); };
+    cwI.onchange = chI.onchange = applyCustom;
+    body.append(grp('Aspect ratio', h('div', { class: 'row' }, ...presets.map(a => h('button', { class: 'chip' + (n.data.aspect === a ? ' on' : ''), onclick: () => upd(() => { n.data.aspect = a; }) }, a)),
+      h('button', { class: 'chip' + (isCustom ? ' on' : ''), onclick: () => { if (!isCustom) upd(() => { n.data.aspect = '21:9'; }); } }, 'Custom')),
+      isCustom && h('div', { class: 'custom-ar' }, cwI, h('span', null, ':'), chI, h('span', { class: 'muted', style: 'font-size:12px' }, 'width : height'))));
+    const setC = c => { commit(); n.data.count = clamp(c, 1, 4); n.ver++; renderAll(); renderPanel(true); scheduleSave(); };
+    body.append(grp('Variations', h('div', { class: 'stepper' }, h('button', { class: 'btn sm', 'aria-label': 'Fewer', onclick: () => setC(n.data.count - 1), disabled: n.data.count <= 1 }, '−'), h('span', null, n.data.count), h('button', { class: 'btn sm', 'aria-label': 'More', onclick: () => setC(n.data.count + 1), disabled: n.data.count >= 4 }, '+'))));
+    const ins = inputsOf(n);
+    const pn = inputsList(n, 'in').filter(x => x.type === 'prompt');
+    body.append(grp('Prompt', pn.length ? h('p', { class: 'muted', style: 'margin:0' }, 'Using ' + pn.map(x => '“' + x.data.title + '”').join(' + ') + '. Text below is added to it.') : h('p', { class: 'muted', style: 'margin:0' }, 'No Prompt box connected. This text is used instead.'), ta('prompt', 'Extra prompt…', 4)));
+    if (n.results.length && !onNode) body.append(grp('Variations', h('div', { class: 'thumbs' }, ...n.results.map((r, i) => h('button', { class: i === n.sel ? 'on' : '', title: 'Use variation ' + (i + 1), onclick: () => { commit(); n.sel = i; n.ver++; renderNodes(); renderPanel(true); refreshDownstream(n); scheduleSave(); }, ondblclick: () => lightbox(n.results, i, n) }, h('img', { src: imgSrc(r), alt: '' })))), h('span', { class: 'muted', style: 'font-size:12px' }, 'The highlighted one is passed to connected nodes. Double-click to view full screen.')));
+  }
+  if (n.type === 'edit') {
+    const ins = inputsOf(n); const a = adjOf(n);
+    let liveT; const live = () => { clearTimeout(liveT); liveT = setTimeout(() => editLivePreview(n), 60); };
+    const fin = () => { scheduleSave(); runNode(n.id, false); };
+    body.append(grp('Color prompt', ins.instr && h('p', { class: 'muted', style: 'margin:0' }, 'Using ' + inputsList(n, 'instr').map(x => '“' + x.data.title + '”').join(' + ') + '. Text below is added to it.'),
+      !onNode && ta('instruction', 'e.g. warm golden hour, soft shadows, punchy contrast', 3),
+      h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const txt = [textsOf(inputsList(n, 'instr')), n.data.instruction].filter(Boolean).join(' '); const r = adjFromPrompt(txt); if (!r) { toast('Try words like warm, cool, bright, moody, punchy, soft, vivid, muted'); return; } commit(); n.data.adj = r; n.ver++; renderNodes(); renderPanel(true); fin(); }, html: ic('wand') + 'Make settings from prompt' })),
+      h('label', { class: 'xrow', style: 'font-size:12.5px;gap:8px;cursor:pointer;flex-wrap:nowrap;align-items:flex-start' }, h('input', { type: 'checkbox', id: ID('ai-repaint'), checked: !!n.data.aiRepaint, onchange: e => { commit(); n.data.aiRepaint = e.target.checked; n.ver++; renderNodes(); renderPanel(true); scheduleSave(); } }), 'Also let the AI model repaint the color (uses your API key)')));
+    body.append(grp('Camera Raw', ...rawUI(n, onNode)));
+  }
+  const cur = outputOf(n);
+  if (n.type === 'generate' || n.type === 'edit' || n.type === 'detail') {
+    const md = modelOf(n), res = n.data.res || '4K', px = RES[res];
+    body.append(grp('Output resolution', h('div', { class: 'row' }, ...Object.keys(RES).map(r => h('button', { class: 'chip' + (res === r ? ' on' : ''), onclick: () => upd(() => { n.data.res = r; }) }, r))),
+      h('span', { class: 'muted', style: 'font-size:12px;line-height:1.45' }, px > md.native ? `${md.name} makes up to ${md.native >= 4096 ? '4K' : '2K'}. ${res} is upscaled when you download, so it is bigger but not more detailed.` : `${md.name} can make ${res} directly.`)));
+    body.append(grp('File type', h('div', { class: 'row' }, ...FORMATS.map(([f, l]) => h('button', { class: 'chip' + ((n.data.format || 'jpg') === f ? ' on' : ''), onclick: () => upd(() => { n.data.format = f; }) }, l)))));
+    if (!onNode) body.append(h('div', { class: 'row' }, h('button', { class: 'btn primary', disabled: n.status === 'running', onclick: () => runNode(n.id), html: ic('play') + 'Render' }), h('button', { class: 'btn', disabled: !cur, onclick: () => openExport([cur], n), html: ic('download') + 'Download…' })));
+  }
+  else if (!onNode) body.append(h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => runNode(n.id), html: ic('play') + 'Render' })));
+  return body;
+}
+/* The settings card on the box: always shown, (x) hides it, "Settings" brings it back */
+function settingsCard(n) {
+  const toggle = hide => { commit(); n.data.showSet = !hide; delete n.data.hideSet; n.ver++; renderNodes(); if (!hide) makeRoom(); drawWires(); scheduleSave(); };
+  if (!n.data.showSet) return h('button', { class: 'btn sm nodrag nset-show', title: 'Show the settings of this tool', onclick: () => toggle(false), html: ic('sliders') + 'Show settings' });
+  return h('div', { class: 'nset nodrag' },
+    h('div', { class: 'nset-h' }, h('span', { class: 'ti', html: ic('sliders') }), h('b', null, 'Settings'),
+      h('button', { class: 'rbtn nodrag', title: 'Hide settings', 'aria-label': 'Hide settings', html: ic('x'), onclick: e => { e.stopPropagation(); toggle(true); } })),
+    settingsBody(n, true));
+}
+
+/* ---------- uploads ---------- */
+function pickFile(n) { const f = $('#fileIn'); f.value = ''; f.onchange = () => { if (f.files[0]) readFileInto(n, f.files[0]); }; f.click(); }
+function readFileInto(n, file) {
+  if (!file.type.startsWith('image/')) { toast('That file is not an image'); return; }
+  const r = new FileReader();
+  r.onload = async () => {
+    try { const url = await shrink(r.result, 2048, 0.92); commit(); const id = uid(); S.doc.assets[id] = url; n.data.asset = id; n.status = 'done'; n.error = ''; n.ver++; refreshDownstream(n); renderAll(); renderPanel(true); scheduleSave(); }
+    catch (e) { toast('Could not read that image. Try a JPG or PNG.'); }
+  };
+  r.readAsDataURL(file);
+}
+
+/* ---------- running ---------- */
+function setStatus(n, st, err = '') { n.status = st; n.error = err; n.ver++; renderNodes(); drawWires(); renderPanel(true); }
+const running = new Map();
+async function runNode(id, withDeps = true, stack = new Set()) {
+  const n = nodeById(id); if (!n || !WORK.includes(n.type)) return true;
+  if (running.has(id)) return running.get(id);
+  const p = (async () => {
+    if (withDeps) {
+      for (const src of new Set(inputsList(n))) {
+        if (stack.has(src.id)) continue;
+        if (src.status !== 'done' || !hasOutput(src)) { stack.add(id); const ok = await runNode(src.id, true, stack); if (!ok) { setStatus(n, 'error', '“' + src.data.title + '” failed. Fix it, then press Retry.'); return false; } }
+      }
+    }
+    return execute(n);
+  })();
+  running.set(id, p); try { return await p; } finally { running.delete(id); scheduleSave(); }
+}
+async function execute(n) {
+  const ins = inputsOf(n);
+  try {
+    if (n.type === 'prompt') { if (!n.data.text.trim() && !imagesOf(n).length) throw new Error('Write a prompt or connect an image first.'); setStatus(n, 'done'); return true; }
+    if (n.type === 'upload') { if (!imagesOf(n).length) throw new Error('Upload an image first, or connect images to it.'); setStatus(n, 'done'); return true; }
+    const prog = v => { n.progress = v; const b = world.querySelector(`.node[data-id="${n.id}"] .prog`); if (b) b.style.width = Math.round(v * 100) + '%'; };
+    if (n.type === 'detail') {
+      const src = imgSrc(inputsList(n, 'image').flatMap(s => imagesOf(s))[0]); if (!src) throw new Error('Connect the main image to this Detail Shot.');
+      if (!n.data.region) n.data.region = SHOTS[0].region;
+      n.progress = 0; setStatus(n, 'running'); const md = modelOf(n);
+      let url;
+      if (service(md) !== MockService) { const im = await loadImg(src); prog(0.2); url = await gemCall(md, [{ text: shotPrompt(n) }, imgPart(src)], n.data.aspect, n.data.res || '4K'); }
+      else { for (let i = 1; i <= 6; i++) { await wait(70); prog(i / 8); } url = await cropShot(src, n.data.region, n.data.aspect, n.data.seed || 0); }
+      prog(1); if (!nodeById(n.id)) return false;
+      const k = uid(); S.doc.assets[k] = url; n.results = [k]; n.sel = 0; setStatus(n, 'done'); return true;
+    }
+    if (n.type === 'plan') {
+      const src = imgSrc(inputsList(n, 'image').flatMap(s => imagesOf(s))[0]); if (!src) throw new Error('Connect the main result image to the Detail Plan.');
+      n.progress = 0; setStatus(n, 'running'); prog(0.3);
+      const plan = await planShots(src, n.data.count); if (!nodeById(n.id)) return false;
+      makeDetailShots(n, plan.shots); n.data.smart = plan.smart; setStatus(n, 'done');
+      if (plan.note) toast(plan.note);
+      await Promise.all(S.doc.nodes.filter(c => c.type === 'detail' && c.data.plan === n.id).map(c => runNode(c.id, false)));
+      return true;
+    }
+    if (n.type === 'generate') {
+      const srcs = inputsList(n, 'in'); const pnodes = srcs.filter(x => x.type === 'prompt'), direct = srcs.filter(x => x.type !== 'prompt');
+      const prompt = [textsOf(pnodes), n.data.prompt.trim()].filter(Boolean).join('\n');
+      if (!prompt) throw new Error('Connect a Prompt node, or type a prompt in the settings on this box.');
+      const md = modelOf(n);
+      let origIds = [...new Set(pnodes.flatMap(pn => insOf(pn).filter(q => isOrig(q.id)).flatMap(q => inputsList(pn, q.id).flatMap(s => imagesOf(s)))))];
+      let directIds = [...new Set(direct.flatMap(s => imagesOf(s)))];
+      if (!origIds.length && directIds.length) { origIds = directIds.slice(0, 1); directIds = directIds.slice(1); }
+      const refIds = pnodes.flatMap(pn => insOf(pn).filter(q => /^ref/.test(q.id)).flatMap(q => inputsList(pn, q.id).flatMap(s => imagesOf(s)))).concat(directIds);
+      const all = [...new Set([...origIds, ...refIds])];
+      if (all.length > md.refs) toast(`${md.name} takes up to ${md.refs} images. Using the first ${md.refs}.`);
+      const refs = all.slice(0, md.refs).map(imgSrc).filter(Boolean); const hasOriginal = origIds.length > 0;
+      n.progress = 0; setStatus(n, 'running');
+      const urls = await service(md).generate({ prompt, refs, hasOriginal, origCount: Math.min(origIds.length, refs.length), aspect: n.data.aspect, count: n.data.count, model: md.name, md, res: n.data.res || '4K', onProgress: prog });
+      if (!nodeById(n.id)) return false;
+      const ids = urls.map(u => { const k = uid(); S.doc.assets[k] = u; return k; });
+      if (ids.length > 1) splitVariations(n, ids); else { n.results = ids; n.sel = 0; }
+      setStatus(n, 'done'); refreshDownstream(n); return true;
+    }
+    if (n.type === 'edit') {
+      const imgs = [...new Set(inputsList(n, 'image').flatMap(s => imagesOf(s)))];
+      const image = imgSrc(imgs[0]); if (!image) throw new Error('Connect an image to the Image input.');
+      const extra = imgs.slice(1, modelOf(n).refs).map(imgSrc).filter(Boolean);
+      const instruction = [textsOf(inputsList(n, 'instr')), n.data.instruction.trim()].filter(Boolean).join('\n');
+      if (!n.data.aiRepaint && !rawActive(adjOf(n)) && instruction) { const a = adjFromPrompt(instruction); if (a) { n.data.adj = a; renderPanel(true); } }
+      if (n.data.aiRepaint && !instruction) throw new Error('AI repaint needs a color prompt, for example “warm golden hour”.');
+      if (!n.data.aiRepaint && !rawActive(adjOf(n))) throw new Error(instruction ? 'Could not read color settings from that prompt. Try words like warm, cool, bright, moody, punchy, soft, vivid, muted, or move the Camera Raw sliders.' : 'Move a Camera Raw slider in the settings on this box, or write a color prompt.');
+      n.progress = 0; setStatus(n, 'running');
+      let base = image;
+      if (n.data.aiRepaint) base = await service(modelOf(n)).edit({ image, extra, instruction: 'Color correction / grading only, keep content identical: ' + instruction, model: modelOf(n).name, md: modelOf(n), res: n.data.res || '4K', onProgress: v => prog(v * 0.7) });
+      prog(0.8); await wait(30);
+      const url = rawActive(adjOf(n)) ? await applyRaw(base, adjOf(n)) : base; prog(1);
+      if (!nodeById(n.id)) return false;
+      const k = uid(); S.doc.assets[k] = url; n.results = [k]; n.sel = 0; setStatus(n, 'done'); refreshDownstream(n); return true;
+    }
+  } catch (e) { if (nodeById(n.id)) setStatus(n, 'error', e.message || 'Something went wrong. Press Retry.'); return false; }
+}
+/* Detail Plan: lay the DS boxes out in sequence (3 per row) and wire each to the same main image */
+function makeDetailShots(plan, shots) {
+  const srcs = inputsList(plan, 'image');
+  const old = S.doc.nodes.filter(c => c.type === 'detail' && c.data.plan === plan.id).sort((a, b) => a.data.seq - b.data.seq);
+  const keep = old.slice(0, shots.length); const drop = old.slice(shots.length).map(c => c.id);
+  if (drop.length) { S.doc.nodes = S.doc.nodes.filter(c => !drop.includes(c.id)); S.doc.edges = S.doc.edges.filter(e => !drop.includes(e.to)); }
+  const sz = nodeSize(plan); const cols = 3, gx = 330, gy = 520; let x0 = plan.x + sz.w + 110, y0 = plan.y;
+  if (!keep.length) { // find free space to the right so the DS grid does not cover other boxes
+    const rows = Math.ceil(shots.length / cols), W = Math.min(cols, shots.length) * gx, H = rows * gy;
+    const others = S.doc.nodes.filter(o => !(o.type === 'detail' && o.data.plan === plan.id) && o.id !== plan.id);
+    const hit = (x, y) => others.some(o => { const z = nodeSize(o); return o.x < x + W && o.x + z.w > x && o.y < y + H && o.y + z.h > y; });
+    for (let k = 0; k < 40 && hit(x0, y0); k++) x0 += 120;
+  }
+  shots.forEach((sh, i) => {
+    let c = keep[i];
+    if (!c) { c = newNode('detail', x0 + (i % cols) * gx, y0 + Math.floor(i / cols) * gy, {}); S.doc.nodes.push(c); }
+    Object.assign(c.data, { plan: plan.id, seq: i + 1, title: `DS ${i + 1} · ${sh.title}`, shot: sh.title, camera: sh.camera, focus: sh.focus, region: sh.region, aspect: plan.data.aspect, model: plan.data.model, res: plan.data.res, format: plan.data.format, seed: 0 });
+    S.doc.edges = S.doc.edges.filter(e => e.to !== c.id);
+    srcs.forEach(s0 => S.doc.edges.push({ id: uid(), from: s0.id, to: c.id, port: 'image' }));
+    c.status = 'idle'; c.results = []; c.ver++;
+  });
+  renderAll(); makeRoom(); scheduleSave();
+}
+/* Variations: image 1 stays in the main box, images 2-4 each get their own full Generate box beside it */
+const kidsOf = n => S.doc.nodes.filter(c => c.data.parent === n.id);
+function splitVariations(n, ids) {
+  n.results = [ids[0]]; n.sel = 0; n.ver++; renderNodes();
+  const sz = nodeSize(n); const W = sz.w + 100, H = sz.h + 56; const slots = [[W, 0], [0, H], [W, H]];
+  let kids = kidsOf(n).sort((a, b) => (a.data.varIndex || 0) - (b.data.varIndex || 0)); let made = false;
+  for (let i = 1; i < ids.length; i++) {
+    let c = kids[i - 1];
+    if (!c) {
+      const d = structuredClone(n.data); delete d.parent;
+      c = newNode('generate', n.x + slots[i - 1][0], n.y + slots[i - 1][1], Object.assign(d, { count: 1, parent: n.id, varIndex: i + 1, title: n.data.title + ' · v' + (i + 1) }));
+      S.doc.nodes.push(c); made = true;
+      S.doc.edges.filter(e => e.to === n.id).forEach(e => S.doc.edges.push({ id: uid(), from: e.from, to: c.id, port: e.port }));
+    } else Object.assign(c.data, { aspect: n.data.aspect, model: n.data.model, res: n.data.res, format: n.data.format, prompt: n.data.prompt, refs: n.data.refs, origs: n.data.origs });
+    c.results = [ids[i]]; c.sel = 0; c.status = 'done'; c.error = ''; c.ver++;
+  }
+  if (made) { // push other boxes out of the way of the new 2x2 group
+    const cols = ids.length > 1, rows = ids.length > 2; const gw = cols ? W * 2 : W, gh = rows ? H * 2 : H; const group = new Set([n.id, ...kidsOf(n).map(c => c.id)]);
+    S.doc.nodes.forEach(o => { if (group.has(o.id) || DEFS[o.type].anno) return; const os = nodeSize(o);
+      const overlap = o.x < n.x + gw && o.x + os.w > n.x && o.y < n.y + gh && o.y + os.h > n.y;
+      if (!overlap) return; if (o.x >= n.x + sz.w) o.x = Math.round(n.x + gw + 20 + (o.x - n.x - sz.w)); else if (o.y >= n.y + sz.h) o.y = Math.round(n.y + gh + 20); });
+    toast(`Split into ${ids.length} boxes. Each one can be rendered, edited and downloaded on its own.`);
+  }
+}
+function topoOrder() {
+  const nodes = S.doc.nodes.filter(n => WORK.includes(n.type)); const indeg = new Map(nodes.map(n => [n.id, 0]));
+  S.doc.edges.forEach(e => { if (indeg.has(e.to) && indeg.has(e.from)) indeg.set(e.to, indeg.get(e.to) + 1); });
+  const order = []; let ready = nodes.filter(n => !indeg.get(n.id));
+  while (ready.length) {
+    ready.sort((a, b) => a.x - b.x || a.y - b.y); const n = ready.shift(); order.push(n);
+    S.doc.edges.filter(e => e.from === n.id).forEach(e => { if (!indeg.has(e.to)) return; indeg.set(e.to, indeg.get(e.to) - 1); if (!indeg.get(e.to)) ready.push(nodeById(e.to)); });
+  }
+  return order;
+}
+let renderingAll = false;
+async function renderAllNodes() {
+  if (renderingAll) return; renderingAll = true; const b = $('#renderAll'); b.disabled = true;
+  const order = topoOrder(); let fails = 0;
+  for (const n of order) {
+    if (n.data.parent && nodeById(n.data.parent)) continue;
+    if (n.type === 'detail' && n.data.plan && nodeById(n.data.plan)) continue;
+    const bad = inputsList(n).find(s => WORK.includes(s.type) && s.status === 'error');
+    if (bad) { setStatus(n, 'error', '“' + bad.data.title + '” failed. Fix it, then press Retry.'); fails++; continue; }
+    if (!(await runNode(n.id, false))) fails++;
+  }
+  renderingAll = false; b.disabled = false;
+  toast(order.length ? (fails ? `Rendered with ${fails} node${fails > 1 ? 's' : ''} needing attention` : `Rendered ${order.length} nodes`) : 'Add some nodes first');
+}
+
+/* ---------- node actions ---------- */
+function freeSpot(x, y, w = 320, hh = 320) {
+  const hit = (px, py) => S.doc.nodes.some(n => { if (DEFS[n.type].anno) return false; const s = nodeSize(n); return px < n.x + s.w + 20 && px + w > n.x - 20 && py < n.y + s.h + 20 && py + hh > n.y - 20; });
+  for (let i = 0; i < 60; i++) { const px = x + (i % 6) * 70, py = y + Math.floor(i / 6) * 90; if (!hit(px, py)) return { x: px, y: py }; }
+  return { x, y };
+}
+function addNode(type, x, y, data, exact) { commit(); if (!exact && WORK.includes(type)) ({ x, y } = freeSpot(x, y, DEFS[type].w)); const n = newNode(type, x, y, data); S.doc.nodes.push(n); S.sel = new Set([n.id]); renderAll(); scheduleSave(); return n; }
+function deleteNodes(ids, noCommit) { if (!ids.length) return; if (!noCommit) commit(); const set = new Set(ids); S.doc.nodes = S.doc.nodes.filter(n => !set.has(n.id)); const touched = S.doc.edges.filter(e => set.has(e.from)).map(e => e.to); S.doc.edges = S.doc.edges.filter(e => !set.has(e.from) && !set.has(e.to)); touched.forEach(t => { const n = nodeById(t); if (n) n.ver++; }); ids.forEach(i => S.sel.delete(i)); renderAll(); scheduleSave(); }
+function duplicateNodes(ids) {
+  if (!ids.length) return; commit(); const map = {}; const copies = ids.map(id => nodeById(id)).filter(Boolean).map(n => { const c = structuredClone(n); c.id = uid(); map[n.id] = c.id; c.x += 40; c.y += 40; if (c.type === 'arrow') { c.data.x2 += 40; c.data.y2 += 40; } c.ver = 1; if (c.data.title) c.data.title += ' copy'; return c; });
+  S.doc.edges.filter(e => map[e.to]).forEach(e => S.doc.edges.push({ id: uid(), from: map[e.from] || e.from, to: map[e.to], port: e.port }));
+  S.doc.nodes.push(...copies); S.sel = new Set(copies.map(c => c.id)); renderAll(); scheduleSave();
+}
+function useAsInput(n) {
+  const s = nodeSize(n); const x = n.x + s.w + 90, y = n.y;
+  const type = n.type === 'prompt' ? 'generate' : 'edit'; const c = addNode(type, x, y);
+  S.doc.edges.push({ id: uid(), from: n.id, to: c.id, port: type === 'generate' ? 'in' : 'image' }); c.ver++; renderAll(); scheduleSave();
+}
+const dlP = (window.claude && window.claude.use) ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : Promise.resolve(null);
+async function downloadAsset(id, n) {
+  const src = imgSrc(id); if (!src) return;
+  const name = ((n && n.data.title) || 'image').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() + '.jpg';
+  const blob = dataURLtoBlob(src);
+  try {
+    const dl = await dlP;
+    if (dl) { await dl.save({ filename: name, data: blob }); return; }
+  } catch (e) { if (e && e.code === 'declined') return; }
+  try { const a = h('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); }
+  catch (e) { lightbox([id], 0, n); toast('Right-click the image to save it'); }
+}
+
+/* ---------- export (resolution, file type, pick images) ---------- */
+function allImages() {
+  const items = [];
+  S.doc.nodes.forEach(n => {
+    if (n.type === 'upload' && n.data.asset) items.push({ id: n.data.asset, label: n.data.title, n });
+    if (n.type === 'generate') n.results.forEach((r, i) => items.push({ id: r, label: n.data.title + (n.results.length > 1 ? ' · v' + (i + 1) : ''), n }));
+    if (n.type === 'edit' || n.type === 'detail') n.results.forEach(r => items.push({ id: r, label: n.data.title, n }));
+  });
+  return items.filter(x => S.doc.assets[x.id]);
+}
+async function openExport(pre, node) {
+  const items = allImages(); if (!items.length) { toast('Render something first, then download it'); return; }
+  const sel = new Set(pre.filter(id => items.some(x => x.id === id)));
+  if (!sel.size) { const r = [...items].reverse().find(x => x.n.type !== 'upload') || items[items.length - 1]; sel.add(r.id); }
+  let fmt = (node && node.data.format) || ls.get('apsect-fmt') || 'jpg'; let res = (node && node.data.res) || ls.get('apsect-res') || '4K';
+  const dims = {}; await Promise.all(items.map(async x => { try { const im = await loadImg(imgSrc(x.id)); dims[x.id] = [im.width, im.height]; } catch (e) {} }));
+  const grid = h('div', { class: 'xgrid' }); const info = h('div', { class: 'xinfo' }); const fmtRow = h('div', { class: 'xrow' }); const resRow = h('div', { class: 'xrow' });
+  const go = h('button', { class: 'btn primary', id: 'export-go' });
+  const draw = () => {
+    grid.textContent = ''; items.forEach(x => grid.append(h('button', { class: 'xitem' + (sel.has(x.id) ? ' on' : ''), onclick: () => { sel.has(x.id) ? sel.delete(x.id) : sel.add(x.id); draw(); } }, h('img', { src: imgSrc(x.id), alt: '' }), h('span', null, x.label), h('i', { class: 'ck', html: sel.has(x.id) ? ic('check') : '' }))));
+    fmtRow.textContent = ''; FORMATS.forEach(([f, l]) => fmtRow.append(h('button', { class: 'chip' + (fmt === f ? ' on' : ''), onclick: () => { fmt = f; ls.set('apsect-fmt', f); draw(); } }, l)));
+    resRow.textContent = ''; ['Original', ...Object.keys(RES)].forEach(r => resRow.append(h('button', { class: 'chip' + (res === r ? ' on' : ''), onclick: () => { res = r; ls.set('apsect-res', r); draw(); } }, r)));
+    const first = [...sel][0]; const d = first && dims[first];
+    let txt = sel.size ? `${sel.size} image${sel.size > 1 ? 's' : ''} selected` : 'Pick at least one image';
+    if (d) { const [W, H] = outSize(d, res); txt += ` · ${W.toLocaleString()} × ${H.toLocaleString()} px · ${fmt.toUpperCase()}${sel.size > 1 ? ' · saved together as a .zip' : ''}`; }
+    const big = RES[res] >= 8192;
+    info.className = 'xinfo' + (res === '16K' ? ' warn' : '');
+    info.textContent = txt + (big ? (res === '16K' ? '. 16K is about 150 megapixels per image: it can take a minute, and some browsers (Safari, phones) cannot make images that large. ' : '. ') + 'Sizes above what the AI model makes are upscaled: bigger, not more detailed.' : '');
+    go.disabled = !sel.size; go.innerHTML = ic('download') + (sel.size > 1 ? `Download ${sel.size} images` : 'Download');
+  };
+  const bg = h('div', { class: 'modal-bg', onclick: e => { if (e.target === bg) bg.remove(); } }, h('div', { class: 'modal wide', role: 'dialog', 'aria-label': 'Download images' },
+    h('h3', null, 'Download images'),
+    h('div', { class: 'xrow', style: 'justify-content:space-between' }, h('span', { class: 'label' }, 'Select images'), h('span', { class: 'xrow' }, h('button', { class: 'btn sm', onclick: () => { items.forEach(x => sel.add(x.id)); draw(); } }, 'Select all'), h('button', { class: 'btn sm', onclick: () => { sel.clear(); draw(); } }, 'Clear'))),
+    grid,
+    h('div', { class: 'label' }, 'File type'), fmtRow,
+    h('div', { class: 'label' }, 'Resolution (long side)'), resRow,
+    info,
+    h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: () => bg.remove() }, 'Cancel'), go)));
+  go.onclick = async () => {
+    const list = items.filter(x => sel.has(x.id)); go.disabled = true;
+    try {
+      const files = [];
+      for (let i = 0; i < list.length; i++) {
+        go.textContent = list.length > 1 ? `Preparing ${i + 1} of ${list.length}…` : 'Preparing…';
+        const out = await exportImage(list[i].id, res, fmt);
+        files.push({ name: fileName(list[i].label, res, fmt, files), blob: out });
+      }
+      if (files.length === 1) await saveFile(files[0].blob, files[0].name);
+      else {
+        go.textContent = 'Zipping…'; const JSZip = await loadZip();
+        if (JSZip) { const z = new JSZip(); files.forEach(f => z.file(f.name, f.blob)); await saveFile(await z.generateAsync({ type: 'blob' }), (S.doc.name || 'canvas').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() + '-images.zip'); }
+        else for (const f of files) await saveFile(f.blob, f.name);
+      }
+      bg.remove();
+    } catch (e) { toast(e.message || 'Download failed'); draw(); }
+  };
+  draw(); document.body.append(bg);
+}
+function outSize([w, h], res) { if (res === 'Original') return [w, h]; const L = RES[res], s = L / Math.max(w, h); return [Math.round(w * s), Math.round(h * s)]; }
+function fileName(label, res, fmt, taken) {
+  let base = (label || 'image').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() + (res === 'Original' ? '' : '-' + res.toLowerCase());
+  let name = base + '.' + fmt, k = 2; while (taken.some(f => f.name === name)) name = `${base}-${k++}.${fmt}`; return name;
+}
+async function exportImage(id, res, fmt) {
+  const im = await loadImg(imgSrc(id)); const [W, H] = outSize([im.width, im.height], res);
+  let src = im, cw = im.width, ch = im.height; const tmp = [];
+  while (cw * 2 <= W) { const c = document.createElement('canvas'); c.width = cw * 2; c.height = ch * 2; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); tmp.push(c); src = c; cw *= 2; ch *= 2; }
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  if (!x) throw new Error(`This browser cannot make a ${res} image. Try a smaller resolution.`);
+  x.imageSmoothingQuality = 'high'; if (fmt !== 'png' && fmt !== 'webp') { x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); } x.drawImage(src, 0, 0, W, H);
+  const type = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', pdf: 'image/jpeg' }[fmt];
+  const blob = await new Promise(r => { try { c.toBlob(r, type, 0.92); } catch (e) { r(null); } });
+  tmp.forEach(t => { t.width = t.height = 0; }); c.width = c.height = 0;
+  if (!blob) throw new Error(`This browser cannot make a ${res} image. Try a smaller resolution.`);
+  if (fmt === 'webp' && blob.type !== 'image/webp') throw new Error('This browser cannot save WebP. Pick JPG or PNG.');
+  if (fmt === 'pdf') return jpegToPdf(new Uint8Array(await blob.arrayBuffer()), W, H);
+  return blob;
+}
+function jpegToPdf(jpg, w, h) {
+  const s = Math.min(1, 14400 / Math.max(w, h)); const pw = (w * s).toFixed(2), ph = (h * s).toFixed(2);
+  const enc = new TextEncoder(); const parts = []; const offs = []; let len = 0;
+  const push = v => { const b = typeof v === 'string' ? enc.encode(v) : v; parts.push(b); len += b.length; };
+  const obj = (k, body) => { offs[k] = len; push(`${k} 0 obj\n`); body.forEach(push); push('\nendobj\n'); };
+  push('%PDF-1.4\n%âãÏÓ\n');
+  obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+  obj(2, ['<< /Type /Pages /Kids [3 0 R] /Count 1 >>']);
+  obj(3, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`]);
+  obj(4, [`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream']);
+  const cs = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  obj(5, [`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`]);
+  const xref = len; push('xref\n0 6\n0000000000 65535 f \n'); for (let k = 1; k <= 5; k++) push(String(offs[k]).padStart(10, '0') + ' 00000 n \n');
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+let zipP = null;
+function loadZip() {
+  if (window.JSZip) return Promise.resolve(window.JSZip);
+  zipP = zipP || new Promise(res => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; sc.onload = () => res(window.JSZip || null); sc.onerror = () => { zipP = null; res(null); }; document.head.append(sc); });
+  return zipP;
+}
+async function saveFile(blob, name) {
+  try { const dl = await dlP; if (dl) { await dl.save({ filename: name, data: blob }); toast('Saved ' + name); return; } }
+  catch (e) { if (e && e.code === 'declined') return; if (e && e.code === 'too_large') throw new Error('That file is too large here. Try a smaller resolution.'); }
+  const a = h('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); toast('Saved ' + name);
+}
+
+/* ---------- menus ---------- */
+function addMenu(px, py, wx, wy, extra) {
+  closeMenus();
+  const items = WORK.map(t => h('button', { onclick: () => { closeMenus(); const n = addNode(t, wx, wy); extra && extra(n); } }, h('span', { class: 'ti', html: ic(DEFS[t].icon) }), h('span', null, DEFS[t].title, h('span', { class: 'd' }, DEFS[t].desc))));
+  const m = h('div', { class: 'menu', style: 'position:fixed', role: 'menu' }, h('div', { class: 'mh label' }, 'Add node'), ...items);
+  document.body.append(m); const r = m.getBoundingClientRect();
+  m.style.left = clamp(px, 8, innerWidth - r.width - 8) + 'px'; m.style.top = clamp(py, 8, innerHeight - r.height - 8) + 'px';
+}
+function addMenuAtToolbar(btn) {
+  const r = btn.getBoundingClientRect(), s = stage.getBoundingClientRect(); const c = toWorld(s.left + s.width / 2, s.top + s.height / 2);
+  const off = (S.doc.nodes.length % 5) * 24;
+  addMenu(r.left - 100, r.top - 330, c.x - 140 + off, c.y - 120 + off);
+}
+function nodeMenu(e, n) {
+  closeMenus(); if (!S.sel.has(n.id)) { S.sel = new Set([n.id]); renderNodes(); renderPanel(); }
+  const ids = [...S.sel]; const out = outputOf(n); const isImg = WORK.includes(n.type) && n.type !== 'prompt';
+  const m = h('div', { class: 'menu', style: 'position:fixed', role: 'menu' },
+    h('button', { onclick: () => { closeMenus(); duplicateNodes(ids); }, html: ic('copy') + 'Duplicate' }),
+    isImg && h('button', { disabled: !out, style: out ? '' : 'opacity:.45', onclick: () => { closeMenus(); if (out) openExport([out], n); }, html: ic('download') + 'Download' }),
+    WORK.includes(n.type) && DEFS[n.type].out && h('button', { onclick: () => { closeMenus(); useAsInput(n); }, html: ic('use') + 'Use as input for new node' }),
+    h('hr'), h('button', { class: 'danger', onclick: () => { closeMenus(); deleteNodes(ids); }, html: ic('trash') + 'Delete' }));
+  document.body.append(m); const r = m.getBoundingClientRect();
+  m.style.left = clamp(e.clientX, 8, innerWidth - r.width - 8) + 'px'; m.style.top = clamp(e.clientY, 8, innerHeight - r.height - 8) + 'px';
+}
+
+/* ---------- lightbox ---------- */
+function lightbox(list, idx, n) {
+  list = list.filter(Boolean); if (!list.length) return; let i = idx;
+  const img = h('img', { alt: 'Full screen result' }); const cnt = h('span', { style: 'font-variant-numeric:tabular-nums;min-width:50px;text-align:center' });
+  const show = () => { img.src = imgSrc(list[i]); cnt.textContent = list.length > 1 ? `${i + 1} / ${list.length}` : ''; };
+  const close = () => { lb.remove(); document.removeEventListener('keydown', key, true); };
+  const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } if (e.key === 'ArrowRight') { i = (i + 1) % list.length; show(); } if (e.key === 'ArrowLeft') { i = (i - 1 + list.length) % list.length; show(); } };
+  const lb = h('div', { class: 'lightbox', role: 'dialog', 'aria-label': 'Image viewer', onclick: e => { if (e.target === lb) close(); } },
+    h('button', { class: 'ibtn close', 'aria-label': 'Close', html: ic('x'), onclick: close }), img,
+    h('div', { class: 'lbar' },
+      list.length > 1 && h('button', { class: 'btn sm', onclick: () => { i = (i - 1 + list.length) % list.length; show(); } }, '← Prev'), cnt,
+      list.length > 1 && h('button', { class: 'btn sm', onclick: () => { i = (i + 1) % list.length; show(); } }, 'Next →'),
+      n && n.type === 'generate' && list.length > 1 && h('button', { class: 'btn sm primary', onclick: () => { commit(); n.sel = n.results.indexOf(list[i]); n.ver++; renderNodes(); renderPanel(true); refreshDownstream(n); scheduleSave(); toast('Variation ' + (i + 1) + ' picked'); } }, 'Pick this one'),
+      h('button', { class: 'btn sm', onclick: () => { close(); openExport([list[i]], n); }, html: ic('download') + 'Download' })));
+  document.body.append(lb); document.addEventListener('keydown', key, true); show();
+}
+
+/* ---------- pointer interaction ---------- */
+function bindStage() {
+  let drag = null; const touches = new Map(); let trackpad = false;
+  // Trackpad: two-finger scroll pans, pinch zooms (browsers send pinch as ctrl+wheel). Mouse wheel zooms.
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (e.deltaX !== 0 || (e.deltaMode === 0 && !Number.isInteger(e.deltaY))) trackpad = true;
+    const mouseLike = e.deltaMode !== 0 || (!trackpad && e.deltaX === 0 && Math.abs(e.deltaY) >= 40);
+    if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.01));
+    else if (mouseLike) zoomAt(e.clientX, e.clientY, Math.exp(-(e.deltaMode ? e.deltaY * 33 : e.deltaY) * 0.0015));
+    else { S.doc.view.x -= e.deltaX; S.doc.view.y -= e.deltaY; applyView(); scheduleSave(true); }
+  }, { passive: false });
+  // Safari trackpad pinch
+  let gz = 1;
+  stage.addEventListener('gesturestart', e => { e.preventDefault(); gz = S.doc.view.z; });
+  stage.addEventListener('gesturechange', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, clamp(gz * e.scale, 0.1, 3) / S.doc.view.z); });
+  stage.addEventListener('gestureend', e => e.preventDefault());
+  const startPinch = () => {
+    const [a, b] = [...touches.values()]; const r = stage.getBoundingClientRect(), v = S.doc.view;
+    return { kind: 'pinch', m0: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, v0: { ...v }, r };
+  };
+  stage.addEventListener('contextmenu', e => {
+    e.preventDefault(); const nEl = e.target.closest('.node');
+    if (nEl) return nodeMenu(e, nodeById(nEl.dataset.id));
+    const w = toWorld(e.clientX, e.clientY); addMenu(e.clientX, e.clientY, w.x, w.y);
+  });
+  stage.addEventListener('dblclick', e => { if (e.target === stage || e.target === world || e.target === wires) { if (S.tool !== 'select') return; const w = toWorld(e.clientX, e.clientY); addMenu(e.clientX, e.clientY, w.x - 40, w.y - 20); } });
+  stage.addEventListener('pointerdown', e => {
+    if (e.button === 2) return;
+    if (e.pointerType === 'touch') {
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touches.size >= 2) { if (drag && drag.box) drag.box.remove(); if (drag && drag.kind === 'move' && drag.moved) { S.undo.push(drag.before); S.redo = []; } $$('.port').forEach(p => p.classList.remove('target', 'dim')); drag = startPinch(); drawWires(); return; }
+    }
+    closeMenus();
+    const t = e.target; const w = toWorld(e.clientX, e.clientY);
+    if (document.activeElement && document.activeElement.isContentEditable && !document.activeElement.contains(t)) document.activeElement.blur();
+    // pan
+    if (e.button === 1 || S.tool === 'hand' || S.space) { drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: S.doc.view.x, vy: S.doc.view.y }; stage.classList.add('panning'); return; }
+    // ports
+    const port = t.closest('.port');
+    if (port) {
+      e.preventDefault(); const nid = port.closest('.node').dataset.id;
+      if (port.classList.contains('out')) drag = { kind: 'wire', from: nid, t: port.dataset.t };
+      else { const ed = S.doc.edges.filter(x => x.to === nid && x.port === port.dataset.port).pop(); if (!ed) return; commit(); S.doc.edges = S.doc.edges.filter(x => x !== ed); nodeById(nid).ver++; renderNodes(); drag = { kind: 'wire', from: ed.from, t: port.dataset.t, picked: true }; }
+      markTargets(drag.from, drag.t); onMove(e); return;
+    }
+    // edges
+    const edgeG = t.closest('g[data-edge]');
+    if (edgeG) { S.selEdge = edgeG.dataset.edge; S.sel.clear(); renderNodes(); renderPanel(); drawWires(); return; }
+    // resize
+    if (t.classList.contains('resize')) { const n = nodeById(t.closest('.node').dataset.id); commit(); drag = { kind: 'resize', n, sx: w.x, sy: w.y, w0: n.data.w, h0: n.data.h }; return; }
+    // nodes
+    const nEl = t.closest('.node');
+    if (nEl && !t.closest('.nodrag, textarea, input, select, button, [contenteditable="true"]')) {
+      const id = nEl.dataset.id;
+      if (e.shiftKey) { S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); } else if (!S.sel.has(id)) S.sel = new Set([id]);
+      S.selEdge = null; renderNodes(); renderPanel(); drawWires();
+      const items = [...S.sel].map(nodeById).filter(Boolean).map(n => ({ n, x: n.x, y: n.y, x2: n.data.x2, y2: n.data.y2 }));
+      drag = { kind: 'move', sx: w.x, sy: w.y, items, before: snap(), moved: false }; return;
+    }
+    if (nEl) { const id = nEl.dataset.id; if (!t.closest('button') && !S.sel.has(id)) { S.sel = new Set([id]); S.selEdge = null; renderNodes(); renderPanel(); drawWires(); } return; }
+    // empty canvas
+    if (['text', 'sticky', 'shape', 'comment'].includes(S.tool)) {
+      const type = S.tool; const n = addNode(type, w.x - (type === 'sticky' ? 100 : type === 'shape' ? 120 : 10), w.y - (type === 'sticky' ? 80 : type === 'shape' ? 80 : 16), type === 'text' ? { text: 'Text' } : {});
+      setTool('select');
+      if (type !== 'shape') requestAnimationFrame(() => { const d = world.querySelector(`.node[data-id="${n.id}"] .anno-text, .node[data-id="${n.id}"] .anno-sticky, .node[data-id="${n.id}"] .txt`); if (d) startEdit(d); });
+      return;
+    }
+    if (S.tool === 'arrow') { commit(); const n = newNode('arrow', w.x, w.y, { x2: w.x + 1, y2: w.y + 1 }); S.doc.nodes.push(n); S.sel = new Set([n.id]); renderAll(); drag = { kind: 'arrow', n }; return; }
+    // box select (one finger on a touch screen pans instead)
+    if (e.pointerType === 'touch') { S.sel.clear(); S.selEdge = null; renderNodes(); renderPanel(); drawWires(); drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: S.doc.view.x, vy: S.doc.view.y }; return; }
+    if (!e.shiftKey) S.sel.clear(); S.selEdge = null; renderNodes(); renderPanel(); drawWires();
+    const box = h('div', { class: 'selbox' }); world.append(box);
+    drag = { kind: 'box', sx: w.x, sy: w.y, box, base: new Set(S.sel) }; 
+  });
+  const onMove = e => {
+    if (e.pointerType === 'touch' && touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!drag) return;
+    if (drag.kind === 'pinch') {
+      if (touches.size < 2) return; const [a, b] = [...touches.values()]; const { m0, d0, v0, r } = drag;
+      const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; const z = clamp(v0.z * Math.hypot(a.x - b.x, a.y - b.y) / d0, 0.1, 3);
+      const wx = (m0.x - r.left - v0.x) / v0.z, wy = (m0.y - r.top - v0.y) / v0.z;
+      Object.assign(S.doc.view, { z, x: m.x - r.left - wx * z, y: m.y - r.top - wy * z }); applyView(); return;
+    }
+    const w = toWorld(e.clientX, e.clientY);
+    if (drag.kind === 'pan') { S.doc.view.x = drag.vx + e.clientX - drag.sx; S.doc.view.y = drag.vy + e.clientY - drag.sy; applyView(); }
+    if (drag.kind === 'move') {
+      const dx = w.x - drag.sx, dy = w.y - drag.sy; if (Math.abs(dx) + Math.abs(dy) > 2) drag.moved = true;
+      drag.items.forEach(it => { it.n.x = Math.round(it.x + dx); it.n.y = Math.round(it.y + dy); if (it.n.type === 'arrow') { it.n.data.x2 = Math.round(it.x2 + dx); it.n.data.y2 = Math.round(it.y2 + dy); } const el = world.querySelector(`.node[data-id="${it.n.id}"]`); if (el) placeNode(el, it.n); });
+      drawWires(); drawMinimap();
+    }
+    if (drag.kind === 'resize') { drag.n.data.w = Math.max(80, Math.round(drag.w0 + w.x - drag.sx)); drag.n.data.h = Math.max(60, Math.round(drag.h0 + w.y - drag.sy)); placeNode(world.querySelector(`.node[data-id="${drag.n.id}"]`), drag.n); }
+    if (drag.kind === 'arrow') { drag.n.data.x2 = Math.round(w.x); drag.n.data.y2 = Math.round(w.y); placeNode(world.querySelector(`.node[data-id="${drag.n.id}"]`), drag.n); }
+    if (drag.kind === 'wire') {
+      const a = portPos(drag.from, DEFS[nodeById(drag.from).type].out.id, 'out'); let b = w;
+      const over = document.elementFromPoint(e.clientX, e.clientY); const tp = over && over.closest('.port.in.target');
+      $$('.port.hover').forEach(p => p.classList.remove('hover'));
+      if (tp) { const r = tp.getBoundingClientRect(); b = toWorld(r.left + r.width / 2, r.top + r.height / 2); }
+      if (a) drawWires({ a, b });
+    }
+    if (drag.kind === 'box') {
+      const x = Math.min(drag.sx, w.x), y = Math.min(drag.sy, w.y), bw = Math.abs(w.x - drag.sx), bh = Math.abs(w.y - drag.sy);
+      Object.assign(drag.box.style, { left: x + 'px', top: y + 'px', width: bw + 'px', height: bh + 'px', borderWidth: (1 / S.doc.view.z) + 'px' });
+      S.sel = new Set(drag.base);
+      S.doc.nodes.forEach(n => { const el = world.querySelector(`.node[data-id="${n.id}"]`); if (!el) return; const nx = parseFloat(el.style.left), ny = parseFloat(el.style.top); if (nx < x + bw && nx + el.offsetWidth > x && ny < y + bh && ny + el.offsetHeight > y) S.sel.add(n.id); });
+      $$('.node', world).forEach(el => el.classList.toggle('sel', S.sel.has(el.dataset.id)));
+    }
+  };
+  window.addEventListener('pointermove', onMove);
+  const end = e => {
+    if (e.pointerType === 'touch') touches.delete(e.pointerId);
+    if (drag && drag.kind === 'pinch') { if (touches.size < 2) { drag = null; scheduleSave(true); } return; }
+    if (!drag) return; const d = drag; drag = null; stage.classList.remove('panning');
+    if (d.kind === 'pan') scheduleSave(true);
+    if (d.kind === 'move') { if (d.moved) { S.undo.push(d.before); S.redo = []; scheduleSave(); renderChrome(); } }
+    if (d.kind === 'resize') { scheduleSave(); }
+    if (d.kind === 'arrow') { const n = d.n; if (Math.hypot(n.data.x2 - n.x, n.data.y2 - n.y) < 12) { n.data.x2 = n.x + 160; n.data.y2 = n.y; placeNode(world.querySelector(`.node[data-id="${n.id}"]`), n); } setTool('select'); scheduleSave(); }
+    if (d.kind === 'box') { d.box.remove(); renderPanel(); }
+    if (d.kind === 'wire') {
+      const over = document.elementFromPoint(e.clientX, e.clientY); const tp = over && over.closest('.port.in.target');
+      if (tp) {
+        const to = tp.closest('.node').dataset.id; if (!d.picked) commit();
+        const pdef = insOf(nodeById(to)).find(q => q.id === tp.dataset.port) || {};
+        S.doc.edges = S.doc.edges.filter(x => !(x.to === to && x.port === tp.dataset.port && (!pdef.multi || x.from === d.from)));
+        S.doc.edges.push({ id: uid(), from: d.from, to, port: tp.dataset.port }); nodeById(to).ver++; scheduleSave();
+      } else if (d.picked) scheduleSave();
+      $$('.port').forEach(p => p.classList.remove('target', 'dim'));
+      renderNodes(); drawWires(); renderPanel(true); renderChrome();
+    }
+  };
+  window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+}
+function reaches(from, target) { // is there a path from -> ... -> target
+  const seen = new Set(); const st = [from];
+  while (st.length) { const c = st.pop(); if (c === target) return true; if (seen.has(c)) continue; seen.add(c); S.doc.edges.filter(e => e.from === c).forEach(e => st.push(e.to)); }
+  return false;
+}
+function markTargets(fromId, t) {
+  $$('.port.in', world).forEach(p => { const nid = p.closest('.node').dataset.id; const ok = (p.dataset.t === t || p.dataset.t === 'any') && nid !== fromId && !reaches(nid, fromId); p.classList.toggle('target', ok); p.classList.toggle('dim', !ok); });
+  $$('.port.out', world).forEach(p => p.classList.add('dim'));
+}
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown', e => {
+  if ($('#editor').hidden || $('.modal-bg') || $('.lightbox')) return;
+  const tag = e.target.tagName; const typing = tag === 'INPUT' || tag === 'TEXTAREA' || e.target.isContentEditable;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && e.key.toLowerCase() === 'y' && !typing) { e.preventDefault(); redo(); return; }
+  if (typing) return;
+  if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateNodes([...S.sel]); return; }
+  if (mod && e.key.toLowerCase() === 'a') { e.preventDefault(); S.sel = new Set(S.doc.nodes.map(n => n.id)); renderNodes(); renderPanel(); return; }
+  if (e.key === 'Delete' || e.key === 'Backspace') { if (S.selEdge) { commit(); const ed = S.doc.edges.find(x => x.id === S.selEdge); S.doc.edges = S.doc.edges.filter(x => x.id !== S.selEdge); if (ed) { const n = nodeById(ed.to); if (n) n.ver++; } S.selEdge = null; renderAll(); scheduleSave(); } else deleteNodes([...S.sel]); e.preventDefault(); return; }
+  if (e.key === 'Escape') { S.sel.clear(); S.selEdge = null; closeMenus(); renderAll(); return; }
+  if (e.key === ' ' && !S.space) { S.space = true; renderChrome(); e.preventDefault(); return; }
+  if (e.key === '!' || (e.shiftKey && e.code === 'Digit1')) { fitView(); return; }
+  if (e.key === '+' || e.key === '=') { zoomBy(1.2); return; }
+  if (e.key === '-') { zoomBy(1 / 1.2); return; }
+  const map = { v: 'select', h: 'hand', t: 'text', n: 'sticky', r: 'shape', a: 'arrow', c: 'comment' };
+  if (!mod && map[e.key.toLowerCase()]) setTool(map[e.key.toLowerCase()]);
+});
+document.addEventListener('keyup', e => { if (e.key === ' ' && S.space) { S.space = false; if (stage) renderChrome(); } });
+
+/* ---------- minimap ---------- */
+function drawMinimap() {
+  const c = $('#mmc'); if (!c || !S.minimap || !S.doc) return;
+  const box = c.getBoundingClientRect(); if (!box.width) return; const dpr = devicePixelRatio || 1; c.width = box.width * dpr; c.height = box.height * dpr;
+  const x = c.getContext('2d'); x.scale(dpr, dpr); const cs = getComputedStyle(document.documentElement);
+  const sr = stage.getBoundingClientRect(), v = S.doc.view; const vp = { x: -v.x / v.z, y: -v.y / v.z, w: sr.width / v.z, h: sr.height / v.z };
+  const b = bounds(S.doc.nodes) || vp; const minX = Math.min(b.x, vp.x), minY = Math.min(b.y, vp.y), maxX = Math.max(b.x + b.w, vp.x + vp.w), maxY = Math.max(b.y + b.h, vp.y + vp.h);
+  const sc = Math.min((box.width - 16) / (maxX - minX), (box.height - 16) / (maxY - minY)); const ox = 8 - minX * sc + ((box.width - 16) - (maxX - minX) * sc) / 2, oy = 8 - minY * sc + ((box.height - 16) - (maxY - minY) * sc) / 2;
+  c._map = { sc, ox, oy };
+  S.doc.nodes.forEach(n => { const s = nodeSize(n); x.fillStyle = S.sel.has(n.id) ? cs.getPropertyValue('--acc').trim() : cs.getPropertyValue('--mut').trim(); x.globalAlpha = DEFS[n.type].anno ? 0.35 : 0.8; x.fillRect(ox + Math.min(n.x, n.data.x2 ?? n.x) * sc, oy + Math.min(n.y, n.data.y2 ?? n.y) * sc, Math.max(2, s.w * sc), Math.max(2, s.h * sc)); });
+  x.globalAlpha = 1; x.strokeStyle = cs.getPropertyValue('--acc').trim(); x.lineWidth = 1.5; x.strokeRect(ox + vp.x * sc, oy + vp.y * sc, vp.w * sc, vp.h * sc);
+}
+function mmBind() {
+  const mm = $('#minimap'); let down = false;
+  const go = e => { const c = $('#mmc'); const m = c._map; if (!m) return; const r = c.getBoundingClientRect(); const wx = (e.clientX - r.left - m.ox) / m.sc, wy = (e.clientY - r.top - m.oy) / m.sc; const sr = stage.getBoundingClientRect(), v = S.doc.view; v.x = sr.width / 2 - wx * v.z; v.y = sr.height / 2 - wy * v.z; applyView(); scheduleSave(true); };
+  mm.addEventListener('pointerdown', e => { down = true; mm.setPointerCapture(e.pointerId); go(e); });
+  mm.addEventListener('pointermove', e => { if (down) go(e); });
+  mm.addEventListener('pointerup', () => down = false);
+}
+
+/* ================= routing & boot ================= */
+async function route() {
+  closeMenus(); $$('.lightbox,.modal-bg').forEach(x => x.remove());
+  const m = location.hash.match(/^#c-([a-z0-9]+)$/);
+  if (S.doc) { await saveNow(); S.doc = null; }
+  if (m) return openCanvas(m[1]);
+  $('#editor').hidden = true; $('#home').hidden = false; await loadIndex(); renderHome();
+}
+window.addEventListener('hashchange', route);
+window.addEventListener('beforeunload', () => { if (S.doc) Store.set('canvas:' + S.doc.id, S.doc); });
+window.addEventListener('resize', () => { if (S.doc) { drawWires(); drawMinimap(); } });
+(async function boot() {
+  await loadIndex();
+  if (!S.meta.length && !ls.get('apsect-seeded')) {
+    // first visit: one example canvas so the app shows what it does
+    const doc = makeDoc('Riverside villa (example)', TEMPLATES[0], true);
+    await Store.set('canvas:' + doc.id, doc);
+    S.meta = [{ id: doc.id, name: doc.name, updated: doc.updated, thumb: await shrink(doc.assets[doc.nodes[1].data.asset], 420, 0.75), thumbSrc: doc.nodes[1].data.asset }];
+    await saveIndex(); ls.set('apsect-seeded', '1');
+  }
+  route();
+})();
+</script>
+
+</html>
